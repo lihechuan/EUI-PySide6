@@ -4,14 +4,6 @@ import QtTest 1.2
 import QtQuick.Window 2.15
 
 TestCase {
-    function expectPixel(frame, x, y, color) {
-        tryVerify(function() {
-            frame.update()
-            waitForRendering(frame.contentItem, 1000)
-            return pixelMatches(frame, grabImage(frame.contentItem), x, y, color)
-        })
-    }
-
     function openFrame(component) {
         const frame = createTemporaryObject(component, null)
         verify(frame !== null)
@@ -21,15 +13,16 @@ TestCase {
         return frame
     }
 
-    function pixelMatches(frame, image, x, y, color) {
-        if (image.width <= 0 || image.height <= 0)
-            return false
-        const pixelX = Math.floor(x * image.width / frame.width)
-        const pixelY = Math.floor(y * image.height / frame.height)
-        return Math.abs(image.red(pixelX, pixelY) - Math.round(color.r * 255)) <= 2
-            && Math.abs(image.green(pixelX, pixelY) - Math.round(color.g * 255)) <= 2
-            && Math.abs(image.blue(pixelX, pixelY) - Math.round(color.b * 255)) <= 2
-            && image.alpha(pixelX, pixelY) === 255
+    function expectPixel(frame, x, y, color) {
+        tryVerify(function() {
+            frame.update()
+            waitForRendering(frame.contentItem, 1000)
+            const pixel = galleryTest.windowPixel(frame, x, y)
+            return Math.abs(pixel.r - color.r) <= 2 / 255
+                && Math.abs(pixel.g - color.g) <= 2 / 255
+                && Math.abs(pixel.b - color.b) <= 2 / 255
+                && pixel.a === 1
+        })
     }
 
     function test_acrylicResamplesAfterAncestorMoves() {

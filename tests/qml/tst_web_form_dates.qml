@@ -256,6 +256,27 @@ TestCase {
         verify(!item.selectDateTimeRange("2026-10-12 08:00:00", "2026-10-13 19:00:00"))
     }
 
+    function test_pickerPopupDelegates() {
+        const date = createTemporaryObject(dateTimeComponent, testCase, {isRange: true})
+        verify(date.panel !== null && date.endPanel !== null)
+        compare(findChild(date.panel, "datePickerDay"), null)
+        compare(findChild(date.endPanel, "datePickerDay"), null)
+        date.open()
+        tryCompare(date.popup, "opened", true)
+        tryVerify(function() { return findChild(date.panel, "datePickerDay") !== null })
+        tryVerify(function() { return findChild(date.endPanel, "datePickerDay") !== null })
+        const cell = findChild(date.panel, "datePickerDay")
+        date.close()
+        tryCompare(date.popup, "visible", false)
+        compare(findChild(date.panel, "datePickerDay"), cell)
+        const time = createTemporaryObject(timeComponent, testCase)
+        compare(findChild(time.popup.contentItem, "timePickerSpinstart0"), null)
+        time.open()
+        tryCompare(time.popup, "opened", true)
+        tryVerify(function() { return findChild(time.popup.contentItem, "timePickerSpinstart0") !== null })
+        time.close()
+    }
+
     function test_timeFormattingEditingDefaultsAndDisabledOptions() {
         const item = createTemporaryObject(timeComponent, window.contentItem,
             {readOnly: false, arrowControl: false, format: "hh:mm A", valueFormat: "HH:mm:ss",

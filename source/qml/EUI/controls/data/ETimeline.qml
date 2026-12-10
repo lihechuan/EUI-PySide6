@@ -12,7 +12,7 @@ Control {
     property Component dotDelegate: null
     property Component contentDelegate: null
 
-    readonly property var displayEvents: Array.isArray(model) ? (reverse ? model.slice().reverse() : model)
+    readonly property var displayEvents: EDataUtils.isArray(model) ? (reverse ? model.slice().reverse() : model)
         : []
 
     implicitWidth: 360

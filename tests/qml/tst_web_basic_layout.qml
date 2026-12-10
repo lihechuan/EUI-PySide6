@@ -16,6 +16,7 @@ TestCase {
     }
 
     function test_spaceStretchRestoresUserHeights() {
+        failOnWarning(/Binding loop detected for property "positions"/)
         const space = createTemporaryObject(spaceComponent, testCase, {alignment: "stretch"})
         const first = findChild(space, "firstSpaceItem")
         const second = findChild(space, "secondSpaceItem")

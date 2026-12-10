@@ -309,6 +309,29 @@ TestCase {
         compare(item.value, [])
     }
 
+    function test_selectCustomDelegate() {
+        const item = createTemporaryObject(selectComponent, testCase, {delegate: customOption})
+        const changes = []
+        item.changed.connect(function(value) { changes.push(value) })
+        verify(item.selectValue(1))
+        verify(item.selectValue(1))
+        verify(!item.selectValue(9))
+        compare(changes, [1, 1])
+        item.popup.open()
+        tryCompare(item.popup, "opened", true)
+        tryVerify(function() { return findChild(item.popup.contentItem, "customOption1") !== null })
+        mouseClick(findChild(item.popup.contentItem, "customOption1"))
+        compare(item.currentIndex, 1)
+        compare(item.value, 2)
+        compare(changes, [1, 1, 2])
+        item.value = 1
+        compare(changes, [1, 1, 2])
+        item.forceActiveFocus()
+        keyClick(Qt.Key_Down)
+        compare(item.value, 2)
+        compare(changes, [1, 1, 2, 2])
+    }
+
     function test_treeChecksExpansionAndCustomRoles() {
         const item = createTemporaryObject(treeComponent, testCase)
         verify(item.checkNode("root", true))
@@ -1015,6 +1038,14 @@ TestCase {
             valueRole: "id"
             textRole: "label"
             model: [{label: "Alpha", id: 1}, {label: "Beta", id: 2}, {label: "Gamma", id: 3}]
+        }
+    }
+    Component {
+        id: customOption
+
+        EButton {
+            text: modelData.label
+            objectName: "customOption" + index
         }
     }
     Component {

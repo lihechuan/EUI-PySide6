@@ -19,11 +19,11 @@ Control {
     signal changed(var names)
 
     function isExpanded(name) {
-        return Array.isArray(activeNames) && activeNames.indexOf(String(name)) >= 0
+        return EDataUtils.isArray(activeNames) && activeNames.indexOf(String(name)) >= 0
     }
 
     function setActiveNames(names) {
-        activeNames = Array.isArray(names) ? names.map(String)
+        activeNames = EDataUtils.isArray(names) ? names.map(String)
             : names === null || names === undefined ? []
             : [String(names)]
         normalizeActiveNames()
@@ -31,12 +31,12 @@ Control {
     }
 
     function applyToggle(key) {
-        const item = Array.isArray(model) ? model.find(function(entry, index) {
+        const item = EDataUtils.isArray(model) ? model.find(function(entry, index) {
             return entry && String(entry.name === undefined ? index : entry.name) === key
         }) : null
         if (!enabled || !item || item.disabled)
             return false
-        const names = Array.isArray(activeNames) ? activeNames : []
+        const names = EDataUtils.isArray(activeNames) ? activeNames : []
         activeNames = isExpanded(key) ? names.filter(function(value) {
             return value !== key
         })
@@ -46,10 +46,10 @@ Control {
     }
 
     function normalizeActiveNames() {
-        const names = Array.isArray(model) ? model.map(function(entry, index) {
+        const names = EDataUtils.isArray(model) ? model.map(function(entry, index) {
             return entry ? String(entry.name === undefined ? index : entry.name) : ""
         }) : []
-        const active = Array.isArray(activeNames) ? activeNames.filter(function(name, index, values) {
+        const active = EDataUtils.isArray(activeNames) ? activeNames.filter(function(name, index, values) {
             return names.indexOf(name) >= 0 && values.indexOf(name) === index
         }) : []
         const normalized = accordion ? active.slice(0, 1) : active
@@ -59,7 +59,7 @@ Control {
 
     function toggle(name) {
         const key = String(name)
-        const item = Array.isArray(model) ? model.find(function(entry, index) {
+        const item = EDataUtils.isArray(model) ? model.find(function(entry, index) {
             return entry && String(entry.name === undefined ? index : entry.name) === key
         }) : null
         if (!enabled || !item || item.disabled || pendingNames.indexOf(key) >= 0)
@@ -96,7 +96,7 @@ Control {
         id: panels
 
         Repeater {
-            model: Array.isArray(control.model) ? control.model : []
+            model: EDataUtils.isArray(control.model) ? control.model : []
 
             Column {
                 id: panel

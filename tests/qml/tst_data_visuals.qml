@@ -25,6 +25,11 @@ TestCase {
         return [{ tag: "left", position: "left" }, { tag: "top", position: "top" }]
     }
 
+    function test_collapsedAvatarPosition_data() {
+        return [{tag: "default", overlap: 8, padding: 0}, {tag: "inset", overlap: 8, padding: 12},
+            {tag: "negative-overlap", overlap: -8, padding: 0}]
+    }
+
     function namedItems(item, name) {
         let items = item.objectName === name ? [item] : []
         for (let index = 0; index < item.children.length; ++index)
@@ -65,6 +70,20 @@ TestCase {
         compare(item.fields[1].y, item.fields[0].y)
         compare(item.fields[1].x, item.fields[0].width + item.columnSpacing)
         verify(item.height >= item.fields[0].height)
+    }
+
+    function test_collapsedAvatarPosition(data) {
+        const group = createTemporaryObject(avatarGroupComponent, testCase, {
+            overlap: data.overlap, padding: data.padding
+        })
+        tryCompare(group, "collapsedCount", 2)
+        const badge = findChild(group, "avatarGroupCollapsed")
+        const last = group.avatars[group.maxCollapseAvatars - 1]
+        tryVerify(function() {
+            const expected = last.mapToItem(group, last.width - Math.max(0, data.overlap), 0)
+            const actual = badge.mapToItem(group, 0, 0)
+            return actual.x === expected.x && actual.y === expected.y
+        })
     }
 
     function test_avatarSourceRendersAtControlSize(data) {

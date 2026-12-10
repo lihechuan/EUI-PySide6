@@ -1,5 +1,13 @@
 # 更新日志 / Changelog
 
+## 2026-12-10
+
+1. 修复鼠标从悬浮按钮移入菜单时菜单提前收起的问题，并让命令面板随内容调整高度。
+2. 折叠面板和时间线支持 Qt 序列模型。Gallery 中的滑块示例与复制出的代码统一采用 0 到 100 的范围。
+
+1. Keep floating menus open while the pointer moves between buttons and resize the command palette to fit its contents.
+2. Accept Qt sequences in Collapse and Timeline and use the same 0 to 100 slider range in the Gallery and its examples.
+
 ## 1.3.3 - 2026-11-11
 
 1. 保留 `ESteps.active` 的有效绑定，使 Wizard 在导航、完成、重置和替换模型后同步步骤条。

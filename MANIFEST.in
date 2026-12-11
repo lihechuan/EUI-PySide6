@@ -1,7 +1,8 @@
 include LICENSE THIRD_PARTY_NOTICES.md README.md
 include CONTRIBUTING.md CHANGELOG.md
+include main.py
 include build/resources.py
-recursive-include docs *.md *.png
+recursive-include docs *.md *.png *.gif
 recursive-include packaging *.py *.spec *.iss *.isl *.txt *.md
 recursive-include tests *.py *.qml *.js
 recursive-include assets *

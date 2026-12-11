@@ -1,5 +1,13 @@
 # 更新日志 / Changelog
 
+## 2026-12-11
+
+1. 修正头像组折叠计数的位置和整体宽度，并在图表无法使用软件渲染时提示如何切换渲染后端。
+2. 源码包补齐启动脚本和演示动图，隔离 setuptools 构建目录，避免影响资源构建脚本。
+
+1. Align the collapsed avatar count and explain how to switch rendering backends when charts cannot run in software mode.
+2. Include the launcher and demo animations in source distributions and separate setuptools outputs from the resource build script.
+
 ## 2026-12-10
 
 1. 修复鼠标从悬浮按钮移入菜单时菜单提前收起的问题，并让命令面板随内容调整高度。

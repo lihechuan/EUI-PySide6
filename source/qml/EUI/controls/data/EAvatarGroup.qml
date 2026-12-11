@@ -50,14 +50,41 @@ Control {
 
     padding: 0
     implicitHeight: Math.max(1, size)
-    implicitWidth: avatarRow.implicitWidth + (collapsedCount > 0
-        ? size - (avatarRow.implicitWidth > 0 ? Math.min(size, overlap) : 0) : 0)
+    implicitWidth: contentItem.implicitWidth
     contentItem: Row {
-        id: avatarRow
-
         spacing: -Math.max(0, control.overlap)
 
-        onChildrenChanged: Qt.callLater(control.syncAvatars)
+        Row {
+            id: avatarRow
+
+            spacing: parent.spacing
+
+            onChildrenChanged: Qt.callLater(control.syncAvatars)
+        }
+        EAvatar {
+            id: moreAvatar
+
+            size: control.size
+            shape: control.shape
+            objectName: "avatarGroupCollapsed"
+            text: "+" + control.collapsedCount
+            visible: control.collapsedCount > 0
+            backgroundColor: EPaletteManager.ThemePalette.textSecondary(ETheme.dark)
+
+            MouseArea {
+                hoverEnabled: true
+                parent: moreAvatar
+                anchors.fill: parent
+                objectName: "avatarGroupHover"
+
+                onExited: closeTimer.restart()
+                onClicked: control.openCollapsed()
+                onEntered: {
+                    closeTimer.stop()
+                    control.openCollapsed()
+                }
+            }
+        }
     }
 
     onSizeChanged: Qt.callLater(syncAvatars)
@@ -66,32 +93,6 @@ Control {
     onCollapseAvatarsChanged: Qt.callLater(syncAvatars)
     onMaxCollapseAvatarsChanged: Qt.callLater(syncAvatars)
 
-    EAvatar {
-        id: moreAvatar
-
-        x: Math.max(0, avatarRow.implicitWidth - control.overlap)
-        parent: control
-        size: control.size
-        shape: control.shape
-        objectName: "avatarGroupCollapsed"
-        text: "+" + control.collapsedCount
-        visible: control.collapsedCount > 0
-        backgroundColor: EPaletteManager.ThemePalette.textSecondary(ETheme.dark)
-
-        MouseArea {
-            hoverEnabled: true
-            parent: moreAvatar
-            anchors.fill: parent
-            objectName: "avatarGroupHover"
-
-            onExited: closeTimer.restart()
-            onClicked: control.openCollapsed()
-            onEntered: {
-                closeTimer.stop()
-                control.openCollapsed()
-            }
-        }
-    }
     Timer {
         id: closeTimer
 

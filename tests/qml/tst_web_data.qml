@@ -484,6 +484,7 @@ TestCase {
         compare(group.avatars[0].size, 36)
         verify(!group.avatars[2].visible)
         const more = findChild(group, "avatarGroupCollapsed")
+        verify(waitForItemPolished(group.contentItem))
         mouseClick(more, more.width / 2, more.height / 2)
         tryVerify(function() {
             return findChild(group, "avatarGroupPopup").visible

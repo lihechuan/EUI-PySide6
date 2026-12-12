@@ -484,6 +484,8 @@ TestCase {
         compare(item.rowCount, 3)
         const escaped = 'name,score,team\r\n"Comma, and ""quote""",25,A\r\n"Two\nlines",30,B'
         const loose = table({rowKey: ""})
+        verify(!settled(loose.importText("name,score\nAlice")))
+        verify(!settled(loose.importText('[["name","score"],["Alice"]]', {type: "matrix"})))
         verify(settled(loose.importText(escaped)))
         compare(loose.model[0].name, 'Comma, and "quote"')
         compare(loose.model[1].name, "Two\nlines")
@@ -499,7 +501,13 @@ TestCase {
             root = {id: index, name: "Node", score: 2, children: [root]}
         const item = table({model: []})
         item.model = [root]
+        let editedRows
+        item.dataChange.connect(function(rows, action) {
+            if (action === "edit")
+                editedRows = rows
+        })
         verify(settled(item.setCellValue(2001, "name", "Changed leaf")))
+        verify(editedRows === item.model)
         compare(item.rowEntry(2001).row.name, "Changed leaf")
         item.undo()
         compare(item.rowEntry(2001).row.name, "Leaf")

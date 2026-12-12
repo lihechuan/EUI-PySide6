@@ -1,5 +1,13 @@
 # 更新日志 / Changelog
 
+## 2026-12-12
+
+1. 补充 CSV 和矩阵导入的缺列测试，确认不完整的行会被拒绝。
+2. 补充深层树表格的编辑回归测试，检查更新事件返回的模型与表格当前模型一致。
+
+1. Verify that CSV and matrix imports reject rows with missing columns.
+2. Check that editing a deeply nested row sends the current table model to change handlers.
+
 ## 2026-12-11
 
 1. 修正头像组折叠计数的位置和整体宽度，并在图表无法使用软件渲染时提示如何切换渲染后端。

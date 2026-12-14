@@ -1,5 +1,15 @@
 # 更新日志 / Changelog
 
+## 2026-12-14
+
+1. 修复可编辑时间选择器在选中选项后失焦时重复提交的问题。穿梭框的自定义筛选函数抛出异常时仅隐藏出错的行。
+2. 补充日期面板的键盘导航、月份和季度切换及树表格筛选测试。
+3. 中英文指南补充多引擎初始化、开关异步校验、穿梭框绑定、工作簿导入、文件上传和图片下载说明。
+
+1. Prevent duplicate submissions when an editable time selector loses focus and limit a custom transfer filter error to the affected row.
+2. Cover keyboard navigation, month and quarter selection, and filtering in tree tables.
+3. Document engine initialization, asynchronous switch validation, transfer bindings, workbook imports, uploads and image downloads in both guides.
+
 ## 2026-12-12
 
 1. 补充 CSV 和矩阵导入的缺列测试，确认不完整的行会被拒绝。

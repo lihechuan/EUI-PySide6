@@ -5,7 +5,7 @@ function valueFor(control, key, fallback) {
             return ancestor[key]
         ancestor = ancestor.parent
     }
-    const providers = control ? EDataUtils.configProviders(control) : []
+    const providers = control && EDataUtils ? EDataUtils.configProviders(control) : []
     for (let index = 0; index < providers.length; ++index) {
         const provider = providers[index]
         if (provider && provider[key] !== undefined && (provider[key] !== null || key === "valueOnClear"))
@@ -21,7 +21,7 @@ function optionFor(control, group, key, fallback) {
             return ancestor[group][key]
         ancestor = ancestor.parent
     }
-    const providers = control ? EDataUtils.configProviders(control) : []
+    const providers = control && EDataUtils ? EDataUtils.configProviders(control) : []
     for (let index = 0; index < providers.length; ++index) {
         const options = providers[index] ? providers[index][group] : null
         if (options && options[key] !== undefined)
@@ -37,7 +37,7 @@ function textFor(control, key, globalTexts) {
             return ancestor.localizedTexts[key] === undefined ? key : ancestor.localizedTexts[key]
         ancestor = ancestor.parent
     }
-    const providers = control ? EDataUtils.configProviders(control) : []
+    const providers = control && EDataUtils ? EDataUtils.configProviders(control) : []
     for (let index = 0; index < providers.length; ++index) {
         const provider = providers[index]
         if (provider && provider.localizedTexts)

@@ -294,28 +294,6 @@ TestCase {
         }), ["index", "score", "action"])
     }
 
-    function test_treeFilteringKeepsAncestorsAndDeepRows() {
-        const table = tableForTest()
-        table.rowKey = "id"
-        table.model = [{id: 1, name: "Parent", children: [{id: 2, name: "Match"}, {id: 3, name: "Other"}]},
-            {id: 4, name: "Other root"}]
-        table.setFilter("name", ["Match"])
-        compare(table.displayRows.map(function(entry) {
-            return entry.row.id
-        }), [1, 2])
-        table.clearFilter()
-        compare(table.displayRows.length, 2)
-        let tree = {id: 2000, name: "Deep leaf"}
-        for (let index = 1999; index >= 0; --index)
-            tree = {id: index, name: "Node", children: [tree]}
-        table.model = [tree]
-        table.defaultExpandAll = true
-        compare(table.displayRows.length, 2001)
-        table.toggleRowSelection(tree, true)
-        table.toggleRowSelection(tree, true)
-        compare(table.selectionCache.length, 1)
-    }
-
     function test_preservedExpansionSurvivesVirtualScroll() {
         const rows = []
         for (let index = 0; index < 100; ++index)
@@ -382,6 +360,31 @@ TestCase {
         compare(table.getSelectionRows().map(function(row) {
             return row.id
         }), ["a", "a1"])
+    }
+
+    function test_treeFilteringKeepsAncestorsAndDeepRows() {
+        const table = tableForTest()
+        table.rowKey = "id"
+        table.model = [{id: 1, name: "Parent", children: [{id: 2, name: "Match"}, {id: 3, name: "Other"}]},
+            {id: 4, name: "Other root"}]
+        table.setFilter("name", ["Match"])
+        compare(table.displayRows.map(function(entry) {
+            return entry.row.id
+        }), [1, 2])
+        table.clearFilter()
+        compare(table.displayRows.length, 2)
+        let tree = {id: 2000, name: "Deep leaf"}
+        for (let index = 1999; index >= 0; --index)
+            tree = {id: index, name: "Node", children: [tree]}
+        table.model = [tree]
+        table.defaultExpandAll = true
+        compare(table.displayRows.length, 2001)
+        let selectedRoot
+        table.selectionChange.connect(function(rows) { selectedRoot = rows[0] })
+        table.toggleRowSelection(tree, true)
+        verify(selectedRoot === tree)
+        table.toggleRowSelection(tree, true)
+        compare(table.selectionCache.length, 1)
     }
 
     function test_preserveModeAndDelegateChanges() {

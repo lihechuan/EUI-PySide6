@@ -129,37 +129,6 @@ TestCase {
         tryCompare(list, "contentY", list.originY)
     }
 
-    function test_floatButtonAndGroup() {
-        const group = make(floatGroupComponent)
-        compare(group.open, false)
-        mouseClick(group.triggerButton)
-        compare(group.open, true)
-        group.shape = "square"
-        const button = findChild(group, "floatAction")
-        tryCompare(button, "shape", "square")
-        compare(button.circle, false)
-        group.placement = "right"
-        tryVerify(function() {
-            return button.mapToItem(group, 0, 0).x > group.width
-        })
-        mouseClick(group.triggerButton)
-        compare(group.open, false)
-        group.trigger = "hover"
-        mouseMove(testCase, width - 1, height - 1)
-        mouseMove(group.triggerButton, group.triggerButton.width / 2, group.triggerButton.height / 2)
-        tryCompare(group, "open", true)
-        mouseMove(testCase, width - 1, height - 1)
-        tryCompare(group, "open", false)
-        group.trigger = "click"
-        group.open = true
-        group.triggerButton.forceActiveFocus()
-        keyClick(Qt.Key_Escape)
-        tryCompare(group, "open", false)
-        group.enabled = false
-        verify(!group.toggle())
-        compare(group.open, false)
-    }
-
     function test_borderBeamGeometryAndReducedMotion() {
         const beam = make(beamComponent)
         const canvas = findChild(beam, "borderBeamCanvas")
@@ -197,6 +166,40 @@ TestCase {
         const phase = canvas.phase
         wait(30)
         compare(canvas.phase, phase)
+    }
+
+    function test_floatButtonAndGroup() {
+        const group = make(floatGroupComponent)
+        compare(group.open, false)
+        mouseClick(group.triggerButton)
+        compare(group.open, true)
+        group.shape = "square"
+        const button = findChild(group, "floatAction")
+        tryCompare(button, "shape", "square")
+        compare(button.circle, false)
+        group.placement = "right"
+        tryVerify(function() {
+            return button.mapToItem(group, 0, 0).x > group.width
+        })
+        mouseClick(group.triggerButton)
+        compare(group.open, false)
+        group.trigger = "hover"
+        mouseMove(testCase, width - 1, height - 1)
+        mouseMove(group.triggerButton, group.triggerButton.width / 2, group.triggerButton.height / 2)
+        tryCompare(group, "open", true)
+        mouseMove(button, button.width / 2, button.height / 2)
+        wait(250)
+        compare(group.open, true)
+        mouseMove(testCase, width - 1, height - 1)
+        tryCompare(group, "open", false)
+        group.trigger = "click"
+        group.open = true
+        group.triggerButton.forceActiveFocus()
+        keyClick(Qt.Key_Escape)
+        tryCompare(group, "open", false)
+        group.enabled = false
+        verify(!group.toggle())
+        compare(group.open, false)
     }
 
     function test_listyGroupingAndKeys() {

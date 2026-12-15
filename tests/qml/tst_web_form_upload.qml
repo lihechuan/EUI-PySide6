@@ -6,6 +6,149 @@ import QtTest 1.2
 TestCase {
     id: testCase
 
+    function test_cancelOnBusy_data() {
+        return [{tag: "native", custom: false}, {tag: "custom", custom: true}]
+    }
+
+    function test_addDuringAbort_data() {
+        return [{tag: "abort", remove: false}, {tag: "remove", remove: true}]
+    }
+
+    function test_asyncBusy_data() {
+        return [{tag: "beforeUpload", kind: "beforeUpload"}, {tag: "data", kind: "data"}]
+    }
+
+    function test_removePendingUpload_data() {
+        return [{tag: "validation", from: "beforeUpload"}, {tag: "data", from: "data"},
+            {tag: "status", from: "changed"}, {tag: "list", from: "fileListChanged"}]
+    }
+
+    function test_formDataDefaults() {
+        for (const name of ["ETransfer", "ETreeSelect", "EUpload"]) {
+            const item = createTemporaryQmlObject("import EUI 1.0\n" + name + " {}", testCase, name)
+            compare(JSON.stringify(item.data), name === "EUpload" ? "{}" : "[]")
+        }
+    }
+
+    function test_removeDuringAbort() {
+        const item = createTemporaryObject(uploadComponent, testCase)
+        item.fileList = [{url: "file:///first.csv", status: "ready"},
+            {url: "file:///later.csv", status: "ready"}]
+        item.httpRequest = function() {
+            return {abort: function() { item.removeFile(1) }}
+        }
+        verify(item.submit())
+        verify(item.removeFile(0))
+        compare(item.fileList.length, 0)
+        verify(!item.uploading)
+    }
+
+    function test_uploadCancelOnStart() {
+        const item = createTemporaryObject(uploadComponent, testCase)
+        item.fileList = [{url: "file:///cancel.txt", status: "ready"}]
+        let requests = 0
+        item.changed.connect(function(file) {
+            if (file.status === "uploading")
+                item.cancel()
+        })
+        item.httpRequest = function() {
+            ++requests
+        }
+        verify(!item.submit())
+        compare(requests, 0)
+        verify(!item.uploading)
+        compare(item.fileList[0].status, "ready")
+    }
+
+    function test_clearOnChangedSuccess() {
+        const item = createTemporaryObject(uploadComponent, testCase)
+        item.fileList = [{url: "file:///1.txt", status: "ready"}]
+        let cleared = false
+        item.changed.connect(function(file) {
+            if (file.status === "success")
+                cleared = item.clearFiles(["success"])
+        })
+        item.httpRequest = function(request) { request.onSuccess("saved") }
+        verify(item.submit())
+        verify(cleared)
+        compare(item.fileList.length, 0)
+    }
+
+    function test_cancelNativeOnChange() {
+        const item = createTemporaryObject(uploadComponent, testCase)
+        const failures = []
+        item.failed.connect(function(file, message) { failures.push(message) })
+        item.changed.connect(function(file) {
+            if (file.status === "uploading")
+                item.cancel()
+        })
+        verify(item.addFiles([Qt.resolvedUrl("tst_web_form_upload.qml")]))
+        verify(!item.submit())
+        compare(failures.length, 0)
+        verify(!item.uploading)
+        compare(item.fileList[0].status, "ready")
+    }
+
+    function test_uploadCancelOnProgress() {
+        const item = createTemporaryObject(uploadComponent, testCase)
+        item.fileList = [{url: "file:///cancel.txt", status: "ready"}]
+        let aborted = 0
+        item.progress.connect(function(file, amount) {
+            compare(file.percentage, amount)
+            item.cancel()
+        })
+        item.httpRequest = function(request) {
+            request.onProgress(42)
+            return {abort: function() {
+                ++aborted
+            }}
+        }
+        item.submit()
+        compare(aborted, 1)
+        verify(!item.uploading)
+        compare(item.fileList[0].percentage, 0)
+    }
+
+    function test_cancelOnBusy(data) {
+        const item = createTemporaryObject(uploadComponent, testCase)
+        let calls = 0
+        let errors = 0
+        if (data.custom)
+            item.httpRequest = function() { ++calls }
+        item.failed.connect(function() { ++errors })
+        item.uploadingChanged.connect(function() {
+            if (item.uploading)
+                item.cancel()
+        })
+        verify(item.addFiles([Qt.resolvedUrl("tst_web_form_upload.qml")]))
+        item.submit()
+        compare(calls, 0)
+        compare(errors, 0)
+        verify(!item.uploading)
+        compare(item.fileList[0].status, "ready")
+    }
+
+    function test_retryOnChangedError() {
+        const item = createTemporaryObject(uploadComponent, testCase)
+        item.fileList = [{url: "file:///1.txt", status: "ready"}]
+        let calls = 0
+        item.changed.connect(function(file) {
+            if (file.status === "error" && calls === 1)
+                item.submit()
+        })
+        item.httpRequest = function(request) {
+            ++calls
+            if (calls === 1)
+                request.onError("retry")
+            else
+                request.onSuccess("saved")
+        }
+        verify(item.submit())
+        compare(calls, 2)
+        compare(item.fileList[0].status, "success")
+        compare(item.lastError, "")
+    }
+
     function test_readonlyMentionAndAutocompleteEnterGuard() {
         const mention = createTemporaryObject(mentionComponent, testCase, {readOnly: true, text: "@Alice "})
         mention.cursorPosition = 6
@@ -18,6 +161,24 @@ TestCase {
         autocomplete.readOnly = true
         verify(!autocomplete.handleKeyEnter())
         compare(autocomplete.text, "")
+    }
+
+    function test_removeOnFileListChange() {
+        const item = createTemporaryObject(uploadComponent, testCase)
+        item.fileList = [{url: "file:///test.csv", status: "ready"}]
+        let calls = 0
+        item.fileListChanged.connect(function() {
+            if (item.fileList.length && item.fileList[0].status === "uploading")
+                item.removeFile(0)
+        })
+        const seen = []
+        item.changed.connect(function(file) { seen.push(file.status) })
+        item.httpRequest = function(options) { ++calls }
+        item.submit()
+        verify(!item.uploading)
+        compare(calls, 0)
+        compare(item.fileList.length, 0)
+        verify(seen.indexOf("uploading") === -1)
     }
 
     function test_localProviderTexts() {
@@ -65,6 +226,136 @@ TestCase {
         compare(item.fileList[0].name, "eui-mark.svg")
         request.onSuccess("ok")
         verify(item.clearFiles())
+    }
+
+    function test_uploadQueueSkipsRejectedFiles() {
+        const item = createTemporaryObject(uploadComponent, testCase, {autoUpload: true})
+        const requests = []
+        item.beforeUpload = function(file) {
+            return file.name !== "eui-mark.svg"
+        }
+        item.httpRequest = function(request) {
+            requests.push(request)
+        }
+        verify(item.addFiles([Qt.resolvedUrl("../../assets/eui-mark.svg"), Qt.resolvedUrl("tst_web_form_upload.qml")]))
+        tryCompare(requests, "length", 1)
+        compare(requests[0].file.name, "tst_web_form_upload.qml")
+        requests[0].onSuccess("ok")
+        compare(item.fileList[0].status, "ready")
+        compare(item.fileList[1].status, "success")
+    }
+
+    function test_replaceActiveUrl() {
+        const item = createTemporaryObject(uploadComponent, testCase)
+        item.fileList = [{uid: 1, url: "file:///first.csv", status: "ready"}]
+        let send
+        const requests = []
+        item.data = function() {
+            return {then: function(resolve) { send = resolve }}
+        }
+        item.httpRequest = function(options) {
+            requests.push(options.file.url)
+            options.onSuccess("ok")
+        }
+        verify(item.submit())
+        item.fileList = [{uid: 1, url: "file:///other.csv", status: "ready"}]
+        send({})
+        compare(requests, [])
+        verify(!item.uploading)
+        compare(item.fileList[0].status, "ready")
+        item.data = ({})
+        verify(item.submit())
+        compare(requests, ["file:///other.csv"])
+    }
+
+    function test_asyncBusy(data) {
+        const item = createTemporaryObject(uploadComponent, testCase)
+        let calls = 0
+        const states = []
+        item.uploadingChanged.connect(function() {
+            states.push(item.uploading)
+        })
+        let resolve
+        item[data.kind] = function() {
+            return {
+                then: function(done) {
+                    resolve = done
+                }
+            }
+        }
+        item.httpRequest = function(request) { ++calls }
+        verify(item.addFiles([Qt.resolvedUrl("tst_web_form_upload.qml")]))
+        verify(item.submit())
+        verify(item.uploading)
+        resolve(data.kind === "beforeUpload" ? true : {})
+        compare(calls, 1)
+        compare(states, [true])
+        item.cancel()
+        compare(states, [true, false])
+        verify(!item.uploading)
+        compare(item.fileList[0].status, "ready")
+    }
+
+    function test_uploadQueuePreservesFileIdentity() {
+        const item = createTemporaryObject(uploadComponent, testCase)
+        const requests = []
+        const url = Qt.resolvedUrl("../../assets/eui-mark.svg")
+        item.beforeUpload = function() {
+            return {url: url}
+        }
+        item.httpRequest = function(request) {
+            requests.push(request)
+        }
+        verify(item.addFiles([Qt.resolvedUrl("tst_web_form_upload.qml"), url]))
+        verify(item.submit())
+        compare(item.fileList[1].status, "ready")
+        requests[0].onSuccess("first")
+        tryCompare(requests, "length", 2)
+        compare(item.fileList[0].status, "success")
+        requests[1].onSuccess("second")
+        compare(item.fileList[0].response, "first")
+        compare(item.fileList[1].response, "second")
+    }
+
+    function test_addDuringAbort(data) {
+        const item = createTemporaryObject(uploadComponent, testCase, {autoUpload: true})
+        item.fileList = [{url: "file:///first.csv", status: "ready"}]
+        let calls = 0
+        const next = Qt.resolvedUrl("tst_web_form_upload.qml")
+        item.httpRequest = function(options) {
+            if (++calls === 1)
+                return {abort: function() { item.addFiles([next]) }}
+            options.onSuccess("saved")
+        }
+        verify(item.submit())
+        verify(data.remove ? item.removeFile(0) : item.abort(item.fileList[0]))
+        compare(item.fileList.length, data.remove ? 1 : 2)
+        tryVerify(function() { return calls === 2 })
+        compare(item.fileList[item.fileList.length - 1].status, "success")
+        verify(!item.uploading)
+    }
+
+    function test_removeActiveUpload() {
+        const item = createTemporaryObject(uploadComponent, testCase)
+        let cancelled = 0
+        let first
+        item.fileList = [{uid: 1, url: "file:///first.csv", status: "ready"},
+            {uid: 2, url: "file:///later.csv", status: "ready"}]
+        item.httpRequest = function(options) {
+            if (options.file.uid === 1) {
+                first = options
+                return {abort: function() { ++cancelled }}
+            }
+            options.onSuccess("saved")
+        }
+        verify(item.submit())
+        item.fileList = item.fileList.slice(1)
+        compare(cancelled, 1)
+        first.onError("stale")
+        tryVerify(function() { return item.fileList[0].status === "success" })
+        compare(item.lastError, "")
+        compare(item.fileList[0].response, "saved")
+        verify(!item.uploading)
     }
 
     function test_uploadDirectoryAndDisabledSelection() {
@@ -145,6 +436,66 @@ TestCase {
         verify(item.handleSelect("Newest"))
         compare(item.text, "Newest")
         verify(!item.activated)
+    }
+
+    function test_uploadFailureAndRetry() {
+        const item = createTemporaryObject(uploadComponent, testCase)
+        const url = "file:///folder/test file.txt"
+        item.fileList = [{url: url, status: "ready"}]
+        const errors = []
+        const results = []
+        item.failed.connect(function(file, message) {
+            errors.push([String(file), message])
+        })
+        item.succeeded.connect(function(file, response) {
+            results.push([String(file), response])
+        })
+        verify(!item.submit())
+        compare(errors.length, 1)
+        compare(errors[0][0], url)
+        verify(errors[0][1].length > 0)
+        compare(item.fileList[0].status, "error")
+        item.httpRequest = function(request) {
+            compare(Object.keys(request.data).length, 0)
+            request.onSuccess(0)
+        }
+        verify(item.submit())
+        compare(results, [[url, "0"]])
+        compare(item.lastError, "")
+        compare(item.fileList[0].status, "success")
+        compare(item.fileList[0].response, 0)
+    }
+
+    function test_removePendingUpload(data) {
+        const item = createTemporaryObject(uploadComponent, testCase)
+        item.fileList = [{uid: 1, url: "file:///first.csv", status: "ready"},
+            {uid: 2, url: "file:///later.csv", status: "ready"}]
+        const requests = []
+        let resume
+        if (data.from === "changed" || data.from === "fileListChanged") {
+            item[data.from].connect(function() {
+                if (item.fileList.length > 1 && item.fileList[0].status === "uploading")
+                    item.fileList = item.fileList.slice(1)
+            })
+        } else {
+            item[data.from] = function(file) {
+                if (file.uid === 1)
+                    return {then: function(resolve) { resume = resolve }}
+                return data.from === "beforeUpload" ? true : {}
+            }
+        }
+        item.httpRequest = function(options) {
+            requests.push(options.file.uid)
+            options.onSuccess("ok")
+        }
+        item.submit()
+        if (resume) {
+            item.fileList = item.fileList.slice(1)
+            resume(data.from === "beforeUpload" ? true : {})
+        }
+        tryVerify(function() { return item.fileList[0].status === "success" })
+        compare(requests, [2])
+        verify(!item.uploading)
     }
 
     function test_mentionTextareaKeyboardAndSplit() {

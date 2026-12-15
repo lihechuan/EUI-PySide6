@@ -8,6 +8,7 @@ import QtQuick.Controls
 
 Control {
     id: control
+    default property alias content: uploadColumn.data
 
     property int limit: 0
     property var data: ({})
@@ -37,7 +38,7 @@ Control {
     property Component triggerDelegate: null
     property var nameFilters: [EControlConfig.textFor(control, "AllFiles", ELocale.texts)]
 
-    readonly property bool uploading: uploader.busy || internal.customBusy || internal.preparing
+    readonly property alias uploading: internal.busy
     readonly property string effectiveLanguage: {
         const locale = EControlConfig.valueFor(control, "locale", ELocale.language)
         return typeof locale === "string" ? locale
@@ -55,6 +56,10 @@ Control {
     signal progress(var file, real percentage)
     signal succeeded(var file, string response)
 
+    function cancel() {
+        internal.cancelActive([])
+    }
+
     function handleStart(file) {
         return addFiles([file])
     }
@@ -64,13 +69,17 @@ Control {
         return removeFile(index)
     }
 
-    function open() {
-        if (!enabled)
-            return
-        if (!internal.fileDialog)
-            internal.fileDialog = (control.directory ? folderDialogComponent : fileDialogComponent).createObject(control)
-        if (internal.fileDialog)
-            internal.fileDialog.open()
+    function updateFile(file, status, error, extra) {
+        return internal.notifyChange(internal.replaceFile(file, status, error, extra))
+    }
+
+    function submit() {
+        if (!enabled || uploading)
+            return false
+        internal.queue = fileList.filter(function(file) {
+            return file.status === "ready" || file.status === "error"
+        })
+        return uploadNext()
     }
 
     function clearFiles(statuses) {
@@ -82,46 +91,34 @@ Control {
         return true
     }
 
-    function submit() {
-        if (!enabled || uploading)
-            return false
-        internal.queue = fileList.filter(function(file) {
-            return file.status === "ready" || file.status === "error"
-        })
-            .map(function(file) {
-                return file.url
-            })
-        return uploadNext()
+    function uploadNext() {
+        while (enabled && !uploading && internal.queue.length) {
+            const index = fileIndex(internal.queue.shift())
+            if (index >= 0 && fileList[index].status !== "success")
+                return upload(index)
+        }
+        return false
+    }
+
+    function open() {
+        if (!enabled)
+            return
+        if (!internal.fileDialog) {
+            const dialog = control.directory ? folderDialogComponent : fileDialogComponent
+            internal.fileDialog = dialog.createObject(control)
+        }
+        if (internal.fileDialog)
+            internal.fileDialog.open()
     }
 
     function fileIndex(file) {
-        const url = file && typeof file === "object" ? file.url : file
+        const isObject = file && typeof file === "object"
+        const url = isObject && file.url !== undefined ? file.url : file
         return fileList.findIndex(function(item) {
-            return file && typeof file === "object" && file.uid !== undefined ? item.uid === file.uid
-                : url !== undefined && String(item.url) === String(url)
+            if (isObject && file.uid !== undefined)
+                return item.uid === file.uid
+            return url !== undefined && String(item.url) === String(url)
         })
-    }
-
-    function uploadNext() {
-        if (uploading || internal.queue.length === 0)
-            return false
-        const url = internal.queue[0]
-        internal.queue = internal.queue.slice(1)
-        const index = fileList.findIndex(function(file) {
-            return String(file.url) === String(url)
-        })
-        if (index < 0)
-            return uploadNext()
-        return upload(index)
-    }
-
-    function updateProgress(file, percentage) {
-        const amount = Number(percentage && typeof percentage === "object" ? percentage.percent : percentage)
-        if (!isFinite(amount))
-            return
-        const percent = Math.max(0, Math.min(100, amount))
-        updateFile(file.url || file, "uploading", "", {percentage: percent})
-        progress(file, percent)
     }
 
     function addDirectories(urls) {
@@ -144,72 +141,46 @@ Control {
         const index = fileIndex(file)
         if (index < 0)
             return false
-        const url = String(fileList[index].url)
         const pending = internal.queue.filter(function(item) {
-            return String(item) !== url
+            return control.fileIndex(item) !== index
         })
-        if (internal.activeUrl === url) {
-            cancel()
+        if (internal.activeFile && fileIndex(internal.activeFile) === index)
+            internal.cancelActive(pending)
+        else
             internal.queue = pending
-            Qt.callLater(uploadNext)
-        } else internal.queue = pending
         return true
     }
 
-    function updateFile(url, status, error, extra) {
-        const items = fileList.slice(0)
-        for (let index = 0; index < items.length; ++index) {
-            if (String(items[index].url) !== String(url))
-                continue
-            items[index] = Object.assign({}, items[index], extra
-                || {}, { status: status, error: error || "" })
-        }
-        fileList = items
-        const file = fileList.find(function(item) {
-            return String(item.url) === String(url)
-        })
-        if (file)
-            changed(file, fileList)
-    }
-
-    function cancel() {
-        internal.queue = []
-        ++internal.revision
-        internal.preparing = false
-        if (internal.request && typeof internal.request.abort === "function") {
-            try { internal.request.abort() } catch (error) { lastError = String(error) }
-        }
-        internal.request = null
-        internal.activeUrl = ""
-        internal.customBusy = false
-        fileList.forEach(function(file) {
-            if (file.status === "uploading")
-                control.updateFile(file.url, "ready", "")
-        })
-        uploader.cancel()
+    function updateProgress(file, percentage) {
+        const amount = Number(percentage && typeof percentage === "object" ? percentage.percent : percentage)
+        if (!isFinite(amount))
+            return
+        const percent = Math.max(0, Math.min(100, amount))
+        const revision = internal.revision
+        const current = updateFile(file, "uploading", "", {percentage: percent})
+        if (current && revision === internal.revision)
+            progress(current, percent)
     }
 
     function finishUpload(file, success, response, error) {
-        internal.customBusy = false
+        const active = internal.activeFile || file
+        const revision = internal.revision
         internal.request = null
-        internal.activeUrl = ""
-        updateFile(file.url || file, success ? "success" : "error", error,
-            {response: response, percentage: success ? 100 : 0})
+        internal.activeFile = null
         lastError = error || ""
+        const updated = internal.replaceFile(active, success ? "success" : "error", error, {
+            response: response,
+            percentage: success ? 100 : 0
+        })
+        if (revision === internal.revision)
+            internal.busy = false
+        internal.notifyChange(updated)
         if (success)
-            succeeded(file.url || file, String(response || ""))
+            succeeded(file.url || file, response === undefined || response === null ? "" : String(response))
         else
             failed(file.url || file, String(error || ""))
         if (internal.queue.length > 0)
             Qt.callLater(uploadNext)
-        else if (autoUpload)
-            Qt.callLater(function() {
-            const next = control.fileList.findIndex(function(item) {
-                return item.status === "ready"
-            })
-            if (next >= 0)
-                control.upload(next)
-        })
     }
 
     function acceptsFile(name, mimeType) {
@@ -220,15 +191,18 @@ Control {
             const token = type.trim().toLowerCase()
             if (token.charAt(0) === ".")
                 return lower.slice(-token.length) === token
-            if (mimeType && (token === mimeType || (token.slice(-2) === "/*"
-                    && mimeType.indexOf(token.slice(0, -1)) === 0))) return true
-            const image = /\.(png|jpg|jpeg|gif|webp|bmp|svg)$/.test(lower)
+            if (mimeType && token === mimeType)
+                return true
+            if (mimeType && token.slice(-2) === "/*" && mimeType.indexOf(token.slice(0, -1)) === 0)
+                return true
             if (token === "image/*")
-                return image
+                return /\.(png|jpg|jpeg|gif|webp|bmp|svg)$/.test(lower)
             if (token === "text/*")
                 return /\.(txt|csv|json|xml|md|html|css|js)$/.test(lower)
-            return token.indexOf("/") >= 0
-                && lower.slice(-(token.split("/")[1].length + 1)) === "." + token.split("/")[1]
+            if (token.indexOf("/") < 0)
+                return false
+            const suffix = "." + token.split("/")[1]
+            return lower.slice(-suffix.length) === suffix
         })
     }
 
@@ -236,20 +210,20 @@ Control {
         if (!enabled || !Number.isInteger(index) || index < 0 || index >= fileList.length)
             return false
         const file = fileList[index]
+
         function remove(allowed) {
-            if (allowed === false)
+            if (allowed === false || !control.abort(file))
                 return false
             const position = control.fileIndex(file)
             if (position < 0)
-                return false
+                return true
             const items = control.fileList.slice(0)
             items.splice(position, 1)
-            if (internal.activeUrl === String(file.url))
-                control.abort(file)
             control.fileList = items
             control.removed(file)
             return true
         }
+
         try {
             const result = typeof beforeRemove === "function" ? beforeRemove(file, fileList) : true
             if (result && typeof result.then === "function") {
@@ -259,80 +233,103 @@ Control {
                 return true
             }
             return remove(result)
-        } catch (error) { lastError = String(error) }
-        return false
+        } catch (error) {
+            lastError = String(error)
+            return false
+        }
     }
 
     function startUpload(file) {
         const revision = internal.revision
+
         function send(fields) {
             if (revision !== internal.revision)
                 return false
-            internal.preparing = false
             if (!fields || typeof fields !== "object" || EDataUtils.isArray(fields)) {
-                control.finishUpload(file, false, "", effectiveLanguage.indexOf("zh") === 0 ? "上传数据必须是对象"
-                    : "Upload data must be an object")
+                const message = effectiveLanguage.indexOf("zh") === 0
+                    ? "上传数据必须是对象" : "Upload data must be an object"
+                control.finishUpload(file, false, "", message)
                 return false
             }
             return control.startRequest(file, fields)
         }
+
         try {
             const fields = typeof data === "function" ? data(file) : data
+            if (revision !== internal.revision)
+                return false
             if (fields && typeof fields.then === "function") {
-                internal.preparing = true
                 fields.then(send, function(error) {
                     if (revision !== internal.revision)
                         return
-                    internal.preparing = false
                     control.finishUpload(file, false, "", String(error))
                 })
                 return true
             }
             return send(fields)
         } catch (error) {
-            finishUpload(file, false, "", String(error))
+            if (revision === internal.revision)
+                finishUpload(file, false, "", String(error))
             return false
         }
     }
 
     function startRequest(file, fields) {
+        const revision = internal.revision
+        lastError = ""
+        if (revision === internal.revision)
+            updateFile(file, "uploading", "", {percentage: 0})
+        if (revision !== internal.revision)
+            return internal.queue.length > 0
         if (typeof httpRequest !== "function") {
-            internal.nativeRevision = internal.revision
+            internal.nativeRevision = revision
             return uploader.submit(file.url, action, fieldName, headers, fields, method, withCredentials)
         }
-        const revision = internal.revision
-        internal.customBusy = true
-        updateFile(file.url, "uploading", "")
+
         let finished = false
+
+        function fail(error) {
+            finish(false, "", String(error))
+        }
+
+        function succeed(response) {
+            finish(true, response, "")
+        }
+
         function finish(success, response, error) {
             if (finished || revision !== internal.revision)
                 return
             finished = true
             control.finishUpload(file, success, response, error)
         }
+
         try {
-            const result = httpRequest({ file: file, action: action, filename: fieldName, headers: headers, data: fields, method: method, withCredentials: withCredentials,
-                onSuccess: function(response) {
-                    finish(true, response, "")
-                },
-                onError: function(error) {
-                    finish(false, "", String(error))
-                },
+            const result = httpRequest({
+                file: file,
+                action: action,
+                filename: fieldName,
+                headers: headers,
+                data: fields,
+                method: method,
+                withCredentials: withCredentials,
+                onSuccess: succeed,
+                onError: fail,
                 onProgress: function(percentage) {
                     if (!finished && revision === internal.revision)
                         control.updateProgress(file, percentage)
-                } })
+                }
+            })
             if (result && typeof result.then === "function")
-                result.then(function(response) {
-                    finish(true, response, "")
-                }, function(error) {
-                    finish(false, "", String(error))
-                })
-            else if (!finished)
-                internal.request = result || null
+                result.then(succeed, fail)
+            if (!finished && result && typeof result.abort === "function") {
+                if (revision === internal.revision)
+                    internal.request = result
+                else
+                    result.abort()
+            }
             return true
         } catch (error) {
-            finish(false, "", String(error))
+            fail(error)
             return false
         }
     }
@@ -349,12 +346,10 @@ Control {
                 break
             }
             const entry = urls[index]
-            const url = String(entry && typeof entry === "object" && entry.url !== undefined ? entry.url
-                : entry)
+            const isObject = entry && typeof entry === "object"
+            const url = String(isObject && entry.url !== undefined ? entry.url : entry)
             const info = uploader.fileInfo(url)
-            if (!info.readable
-                || !acceptsFile(info.name, info.mimeType)
-                || (maxFileSize > 0 && info.size > maxFileSize)) {
+            if (!internal.acceptsInfo(info)) {
                 rejected(EControlConfig.textFor(control, "TheFileIsUnreadableOrExceedsThe", ELocale.texts))
                 continue
             }
@@ -362,10 +357,16 @@ Control {
                 return String(file.url) === url
             }))
                 continue
-            const file = { url: url, name: info.name, size: info.size, status: "ready", error: "", percentage: 0,
-                uid: ++internal.nextUid, relativePath: entry && typeof entry === "object"
-                    ? String(entry.relativePath || "")
-                    : "" }
+            const file = {
+                url: url,
+                name: info.name,
+                size: info.size,
+                status: "ready",
+                error: "",
+                percentage: 0,
+                uid: ++internal.nextUid,
+                relativePath: isObject ? String(entry.relativePath || "") : ""
+            }
             items.push(file)
             added.push(file)
             if (!multiple)
@@ -375,11 +376,18 @@ Control {
         if (added.length) {
             selected(added)
             added.forEach(function(file) {
-                control.changed(file, control.fileList)
+                internal.notifyChange(file)
             })
         }
-        if (autoUpload && !uploading && added.length)
-            upload(fileList.length - added.length)
+        if (autoUpload && added.length) {
+            for (const file of added) {
+                const index = fileIndex(file)
+                if (index >= 0 && fileList[index].status === "ready"
+                    && internal.activeFile !== file && internal.queue.indexOf(file) < 0)
+                    internal.queue.push(file)
+            }
+            uploadNext()
+        }
         return added.length > 0
     }
 
@@ -388,23 +396,32 @@ Control {
             return false
         const file = fileList[index]
         const revision = ++internal.revision
-        internal.activeUrl = String(file.url)
+        internal.activeFile = file
+        internal.busy = true
+        if (revision !== internal.revision)
+            return internal.queue.length > 0
+
+        function skip(error) {
+            if (revision !== internal.revision)
+                return false
+            if (error !== undefined)
+                control.lastError = String(error)
+            internal.activeFile = null
+            internal.busy = false
+            Qt.callLater(control.uploadNext)
+            return false
+        }
+
         function start(allowed) {
             if (revision !== internal.revision)
                 return false
-            internal.preparing = false
-            if (allowed === false) {
-                internal.activeUrl = ""
-                Qt.callLater(control.uploadNext)
-                return false
-            }
+            if (allowed === false)
+                return skip()
             let uploadFile = file
             if (allowed && typeof allowed === "object" && allowed.url !== undefined) {
                 const url = String(allowed.url)
                 const info = uploader.fileInfo(url)
-                if (!info.readable
-                    || !control.acceptsFile(info.name, info.mimeType)
-                    || (control.maxFileSize > 0 && info.size > control.maxFileSize)) {
+                if (!internal.acceptsInfo(info)) {
                     control.finishUpload(
                         file,
                         false,
@@ -416,34 +433,28 @@ Control {
                 uploadFile = Object.assign({}, file, {url: url, name: info.name, size: info.size})
                 const position = control.fileIndex(file)
                 if (position < 0)
-                    return false
+                    return skip()
                 const items = control.fileList.slice(0)
                 items[position] = uploadFile
+                internal.activeFile = uploadFile
                 control.fileList = items
-                internal.activeUrl = url
+                if (revision !== internal.revision)
+                    return false
             }
             return control.startUpload(uploadFile)
         }
+
         try {
             const result = typeof beforeUpload === "function" ? beforeUpload(file) : true
+            if (revision !== internal.revision)
+                return false
             if (result && typeof result.then === "function") {
-                internal.preparing = true
-                result.then(start, function(error) {
-                    if (revision !== internal.revision)
-                        return
-                    internal.preparing = false
-                    internal.activeUrl = ""
-                    control.lastError = String(error)
-                    Qt.callLater(control.uploadNext)
-                })
+                result.then(start, skip)
                 return true
             }
             return start(result)
         } catch (error) {
-            internal.activeUrl = ""
-            lastError = String(error)
-            Qt.callLater(uploadNext)
-            return false
+            return skip(error)
         }
     }
 
@@ -542,35 +553,90 @@ Control {
     onRejected: function(message) {
         lastError = message
     }
-    onFileListChanged: if (!EDataUtils.isArray(fileList))
-        fileList = []
+    onEnabledChanged: if (!enabled && internal.fileDialog)
+        internal.fileDialog.close()
     onDirectoryChanged: if (internal.fileDialog) {
         internal.fileDialog.close()
         internal.fileDialog.destroy()
         internal.fileDialog = null
     }
-    onEnabledChanged: if (!enabled && internal.fileDialog)
-        internal.fileDialog.close()
+    onFileListChanged: {
+        if (!EDataUtils.isArray(fileList))
+            fileList = []
+        const active = internal.activeFile
+        if (!active)
+            return
+        const index = fileIndex(active)
+        if (index < 0 || String(fileList[index].url) !== String(active.url))
+            internal.cancelActive(internal.queue)
+    }
 
     QtObject {
         id: internal
 
         property var queue: []
         property int revision: 0
+        property bool busy: false
         property var request: null
-        property string activeUrl: ""
+        property var activeFile: null
         property var fileDialog: null
-        property bool preparing: false
-        property bool customBusy: false
         property int nativeRevision: -1
         property double nextUid: Date.now()
+
+        function notifyChange(file) {
+            if (!file || control.fileList.indexOf(file) < 0)
+                return null
+            control.changed(file, control.fileList)
+            return file
+        }
+
+        function acceptsInfo(info) {
+            return info.readable && control.acceptsFile(info.name, info.mimeType)
+                && !(control.maxFileSize > 0 && info.size > control.maxFileSize)
+        }
+
+        function replaceFile(file, status, error, extra) {
+            const index = control.fileIndex(file)
+            if (index < 0)
+                return null
+            const items = control.fileList.slice(0)
+            const updated = Object.assign({}, items[index], extra || {}, {status: status, error: error || ""})
+            items[index] = updated
+            control.fileList = items
+            return updated
+        }
+
+        function cancelActive(pending) {
+            queue = pending
+            const current = ++revision
+            const previous = request
+            request = null
+            activeFile = null
+            uploader.cancel()
+            if (previous && typeof previous.abort === "function") {
+                try {
+                    previous.abort()
+                } catch (error) {
+                    control.lastError = String(error)
+                }
+            }
+            control.fileList.forEach(function(file) {
+                if (current === revision && file.status === "uploading")
+                    control.updateFile(file, "ready", "", {percentage: 0})
+            })
+            if (current !== revision)
+                return
+            busy = false
+            if (queue.length)
+                Qt.callLater(control.uploadNext)
+        }
     }
     DropArea {
         anchors.fill: parent
         enabled: control.enabled && control.drag
 
-        onEntered: drag.accepted = drag.hasUrls
-        onDropped: {
+        onEntered: function(drag) { drag.accepted = drag.hasUrls }
+        onDropped: function(drop) {
             if (drop.hasUrls
                 && (control.directory ? control.addDirectories(drop.urls) : control.addFiles(drop.urls)))
                 drop.acceptProposedAction()
@@ -581,20 +647,17 @@ Control {
 
         language: control.effectiveLanguage
 
-        onStarted: {
-            control.lastError = ""
-            control.updateFile(file, "uploading", "")
-        }
-        onFinished: if (internal.nativeRevision === internal.revision)
-            control.finishUpload(file, success, response, error)
-        onBusyChanged: if (!busy && internal.activeUrl === "" && internal.queue.length > 0)
+        onBusyChanged: if (!busy && !internal.activeFile && internal.queue.length > 0)
             Qt.callLater(control.uploadNext)
+        onFinished: function(file, success, status, response, error) {
+            if (internal.nativeRevision === internal.revision)
+                control.finishUpload(file, success, response, error)
+        }
         onProgressChanged: {
-            const file = control.fileList.find(function(item) {
-                return item.status === "uploading"
-            })
-            if (file && internal.nativeRevision === internal.revision)
-                control.updateProgress(file, progress * 100)
+            const index = internal.activeFile ? control.fileIndex(internal.activeFile) : -1
+            if (index >= 0 && progress > 0 && control.fileList[index].status === "uploading"
+                && internal.nativeRevision === internal.revision)
+                control.updateProgress(internal.activeFile, progress * 100)
         }
     }
     Component {
@@ -603,8 +666,8 @@ Control {
         FileDialog {
             objectName: "uploadFileDialog"
             nameFilters: control.nameFilters
-            fileMode: control.multiple ? FileDialog.OpenFiles : FileDialog.OpenFile
             title: EControlConfig.textFor(control, "SelectFiles", ELocale.texts)
+            fileMode: control.multiple ? FileDialog.OpenFiles : FileDialog.OpenFile
 
             onAccepted: control.addFiles(selectedFiles)
         }
@@ -679,8 +742,8 @@ Control {
             EText {
                 elide: Text.ElideMiddle
                 verticalAlignment: Text.AlignVCenter
-                text: parent.file ? parent.file.name : ""
                 height: EDefaultConfig.controlHeight(EStyle.Medium)
+                text: parent.file ? parent.file.name || String(parent.file.url || "") : ""
                 width: Math.max(0, parent.width - uploadAction.width - removeAction.width - 16
                     - (control.listType === "picture" ? 48 : 0))
             }
@@ -746,8 +809,8 @@ Control {
                 y: parent.height - 46
                 elide: Text.ElideMiddle
                 width: parent.width - 16
-                text: card.file ? card.file.name : ""
                 horizontalAlignment: Text.AlignHCenter
+                text: card.file ? card.file.name || String(card.file.url || "") : ""
             }
             Row {
                 spacing: 4

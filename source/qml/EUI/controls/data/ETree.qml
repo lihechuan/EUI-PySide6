@@ -125,10 +125,6 @@ Control {
         }))
     }
 
-    function updateKeyChildren(key, children) {
-        return enabled && EDataUtils.isArray(children) && changeModel(resolveKey(key), "children", children)
-    }
-
     function insertAfter(data, reference) {
         return enabled
             && data
@@ -141,6 +137,10 @@ Control {
             && data
             && typeof data === "object"
             && changeModel(resolveKey(reference), "before", data)
+    }
+
+    function updateKeyChildren(key, children) {
+        return enabled && EDataUtils.isArray(children) && changeModel(resolveKey(key), "children", children)
     }
 
     function getHalfCheckedNodes() {
@@ -640,6 +640,7 @@ Control {
         id: treeView
 
         clip: true
+        cacheBuffer: 0
         objectName: "treeRows"
         model: control.visibleNodes
         ScrollBar.vertical: ScrollHandle { }

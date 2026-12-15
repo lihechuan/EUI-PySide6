@@ -123,6 +123,7 @@ TestCase {
         }
         const popup = data.kind === "autocomplete" ? control.popperRef
             : data.kind === "mention" ? control.tooltip : control.popup
+        mouseMove(testCase, width - 1, height - 1)
         popup.open()
         tryCompare(popup, "opened", true)
         const listName = data.kind === "autocomplete" ? "autocompleteSuggestionList"
@@ -131,7 +132,6 @@ TestCase {
         const list = findChild(popup, listName)
         verify(list !== null)
         tryVerify(function() { return list.itemAtIndex(0) !== null && list.itemAtIndex(2) !== null })
-        mouseMove(testCase, width - 1, height - 1)
         list.Window.window.update()
         verify(waitForRendering(list))
         const surface = popup.contentItem.parent
@@ -239,8 +239,18 @@ TestCase {
         EInput {
             y: 180
             width: 320
-            appendComponent: Component { EText { text: ".com"; width: implicitWidth + 0.25 } }
-            prependComponent: Component { EText { text: "https://"; width: implicitWidth + 0.25 } }
+            appendComponent: Component {
+                EText {
+                    text: ".com"
+                    width: implicitWidth + 0.25
+                }
+            }
+            prependComponent: Component {
+                EText {
+                    text: "https://"
+                    width: implicitWidth + 0.25
+                }
+            }
         }
     }
 }

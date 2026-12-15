@@ -36,6 +36,18 @@ TestCase {
         window.close()
     }
 
+    function test_restoreAcrossWindowModes() {
+        const window = windowForTest()
+        window.showMaximized()
+        tryCompare(window, "visibility", Window.Maximized, 5000)
+        windowActions.toggleFullScreen(window.appBar)
+        tryCompare(window, "visibility", Window.Windowed, 5000)
+        window.showFullScreen()
+        tryCompare(window, "visibility", Window.FullScreen, 5000)
+        windowActions.toggleMaximized(window.appBar)
+        tryCompare(window, "visibility", Window.Windowed, 5000)
+    }
+
     function test_resizeDrag() {
         if (Qt.platform.os === "windows")
             skip("Native window manager owns the resize gesture")

@@ -2,8 +2,8 @@ import EUI 1.0
 import EUI.Private 1.0
 import QtQuick 2.15
 import QtQml 2.15
-import QtQuick.Window 2.15
 import QtQuick.Controls
+import QtQuick.Window 2.15
 
 ApplicationWindow {
     id: control
@@ -101,7 +101,7 @@ ApplicationWindow {
 
         z: 100
         anchors.fill: windowContainer
-        visible: frameless && control.visibility === Window.Windowed
+        visible: frameless && Window.visibility === Window.Windowed
 
         Component.onCompleted: frameless = (control.flags & Qt.FramelessWindowHint) !== 0
 
@@ -148,11 +148,11 @@ ApplicationWindow {
                         ? Qt.SizeFDiagCursor : Qt.SizeBDiagCursor)
                     : (horizontal ? Qt.SizeHorCursor : Qt.SizeVerCursor)
 
-                onPositionChanged: {
+                onPositionChanged: function(mouse) {
                     if (pressed && !systemResize)
                         resizeTo(mapToGlobal(mouse.x, mouse.y))
                 }
-                onPressed: {
+                onPressed: function(mouse) {
                     initialGeometry = Qt.rect(control.x, control.y, control.width, control.height)
                     initialPosition = mapToGlobal(mouse.x, mouse.y)
                     systemResize = windowActions.resize(resizeHandle, edges)

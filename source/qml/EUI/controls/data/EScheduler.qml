@@ -2,8 +2,8 @@ import EUI 1.0
 import EUI.Private 1.0
 import QtQuick 2.15
 import QtQml 2.15
-import QtQuick.Layouts 1.15
 import QtQuick.Controls
+import QtQuick.Layouts 1.15
 
 Control {
     id: control
@@ -97,7 +97,8 @@ Control {
             if (local.x >= 0 && local.x < cell.width && local.y >= 0 && local.y < cell.height) {
                 const start = new Date(cell.day)
                 const original = new Date(event.start)
-                start.setHours(original.getHours(), original.getMinutes(), original.getSeconds(), original.getMilliseconds())
+                start.setHours(original.getHours(), original.getMinutes(),
+                    original.getSeconds(), original.getMilliseconds())
                 return moveEvent(event.key, start)
             }
         }
@@ -189,14 +190,19 @@ Control {
                     checkable: true
                     leftPadding: 12
                     rightPadding: 12
+                    autoExclusive: true
                     checked: control.view === modelData
+                    objectName: "schedulerView-" + modelData
                     styleType: checked ? EStyle.Primary : EStyle.Default
-                    text: ELocale.texts[modelData === "day" ? "SchedulerDay" : modelData === "week" ? "SchedulerWeek" : "SchedulerMonth"]
+                    text: ELocale.texts[modelData === "day" ? "SchedulerDay"
+                        : modelData === "week" ? "SchedulerWeek" : "SchedulerMonth"]
                     background: ERectangle {
                         radius: 4
                         color: viewButton.checked
-                            ? Qt.rgba(viewButton.accent.r, viewButton.accent.g, viewButton.accent.b, ETheme.dark ? 0.2 : 0.1)
-                            : viewButton.hovered ? EPaletteManager.ThemePalette.surfaceHover(ETheme.dark) : "transparent"
+                            ? Qt.rgba(viewButton.accent.r, viewButton.accent.g, viewButton.accent.b,
+                                ETheme.dark ? 0.2 : 0.1)
+                            : viewButton.hovered ? EPaletteManager.ThemePalette.surfaceHover(ETheme.dark)
+                            : "transparent"
                     }
 
                     onClicked: control.view = modelData
@@ -255,7 +261,8 @@ Control {
                 readonly property date day: modelData
                 readonly property bool currentMonth: day.getMonth() === control.date.getMonth()
                 readonly property color accent: EPaletteManager.ThemePalette.fetchColorForStyle(EStyle.Primary)
-                readonly property bool today: control.startOfDay(day).getTime() === control.startOfDay(new Date()).getTime()
+                readonly property bool today: control.startOfDay(day).getTime()
+                    === control.startOfDay(new Date()).getTime()
 
                 width: Math.max(0, (calendar.width - (calendar.columns - 1) * calendar.spacing) / calendar.columns)
                 height: Math.max(0, (calendar.height - (control.view === "month" ? 5 : 0) * calendar.spacing)
@@ -325,14 +332,17 @@ Control {
                                 id: eventCard
 
                                 readonly property var eventData: modelData
-                                readonly property color accent: eventData.color || EPaletteManager.ThemePalette.fetchColorForStyle(EStyle.Primary)
+                                readonly property color accent: eventData.color
+                                    || EPaletteManager.ThemePalette.fetchColorForStyle(EStyle.Primary)
 
                                 minHeight: 28
                                 leftPadding: 8
                                 rightPadding: 6
                                 width: eventColumn.width
                                 enabled: !eventData.disabled
-                                text: (eventData.allDay ? "" : Qt.formatTime(new Date(eventData.start), "hh:mm") + " ") + eventData.title
+                                text: (eventData.allDay ? ""
+                                    : Qt.formatTime(new Date(eventData.start), "hh:mm") + " ")
+                                    + eventData.title
                                 background: ERectangle {
                                     radius: 4
                                     color: Qt.rgba(eventCard.accent.r, eventCard.accent.g, eventCard.accent.b,
@@ -354,7 +364,8 @@ Control {
                                     visible: !control.eventDelegate
                                     verticalAlignment: Text.AlignVCenter
                                     color: !eventCard.enabled ? EPaletteManager.ThemePalette.textDisabled(ETheme.dark)
-                                        : ETheme.dark ? Qt.lighter(eventCard.accent, 1.4) : Qt.darker(eventCard.accent, 1.15)
+                                        : ETheme.dark ? Qt.lighter(eventCard.accent, 1.4)
+                                        : Qt.darker(eventCard.accent, 1.15)
                                 }
 
                                 onClicked: control.eventClicked(eventData)

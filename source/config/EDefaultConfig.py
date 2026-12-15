@@ -1,5 +1,8 @@
+import sys
+
 from PySide6.QtCore import QObject, Property, Slot
 from PySide6.QtGui import QFontDatabase
+
 
 class DefaultConfig(QObject):
     font = Property(str, lambda self: "EIcons", constant=True)
@@ -10,8 +13,17 @@ class DefaultConfig(QObject):
     def __init__(self, parent=None):
         super().__init__(parent)
         families = set(QFontDatabase.families())
-        self._primary_font = next((family for family in ("Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI") if family in families), QFontDatabase.systemFont(QFontDatabase.GeneralFont).family())
-        self._secondary_font = next((family for family in ("Consolas", "Menlo") if family in families), QFontDatabase.systemFont(QFontDatabase.FixedFont).family())
+        self._primary_font = QFontDatabase.systemFont(QFontDatabase.GeneralFont).family()
+        self._secondary_font = QFontDatabase.systemFont(QFontDatabase.FixedFont).family()
+        if sys.platform == "win32":
+            for family in ("Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI"):
+                if family in families:
+                    self._primary_font = family
+                    break
+            if "Consolas" in families:
+                self._secondary_font = "Consolas"
+        elif sys.platform == "darwin" and "Menlo" in families:
+            self._secondary_font = "Menlo"
 
     @Slot(int, result=int)
     def iconSize(self, size):
@@ -48,9 +60,11 @@ class DefaultConfig(QObject):
     @Slot(int, result=str)
     def iconGraphic(self, value):
         from ..enum.EIcons import EIcons
+
         try:
             path = f":/qt/qml/EUI/font/icons/{EIcons.IconType(value).name}.svg"
             from PySide6.QtCore import QFile
+
             return f"qrc{path}" if QFile.exists(path) else ""
         except ValueError:
             return ""

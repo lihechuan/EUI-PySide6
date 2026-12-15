@@ -6,6 +6,7 @@ from .EThemePalette import EThemePalette
 from .EStatePalette import EStatePalette
 from .EDefaultPalette import DefaultPalette
 
+
 class PaletteManager(QObject):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -27,9 +28,8 @@ class PaletteManager(QObject):
             return None
         key = (id(parent), role)
         if key not in self._states:
-            self._states[key] = EComponentStateObject(self)
-            if parent:
-                parent.destroyed.connect(lambda *_, k=key: self._states.pop(k, None))
+            self._states[key] = EComponentStateObject(parent)
+            parent.destroyed.connect(lambda *_, k=key: self._states.pop(k, None))
         else:
             self._states[key].values = ComponentState().values
         return self._states[key]

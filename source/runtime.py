@@ -3,8 +3,8 @@ import os
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QResource, QUrl
-from PySide6.QtGui import QFont, QFontDatabase, QGuiApplication
+from PySide6.QtCore import QLibraryInfo, QResource, QUrl
+from PySide6.QtGui import QFontDatabase, QGuiApplication
 from PySide6.QtQml import QQmlEngine, qmlRegisterModule, qmlRegisterType, qmlRegisterUncreatableType
 
 from . import enum as enums
@@ -42,7 +42,9 @@ def prepare_resources():
     root = Path(__file__).parent
     resource = root / "resources.rcc"
     if not QResource.registerResource(str(resource)):
-        raise RuntimeError(f"Cannot register resources: {resource}. Run python build/resources.py from the source checkout.")
+        raise RuntimeError(
+            f"Cannot register resources: {resource}. Run python build/resources.py from the source checkout."
+        )
 
 
 def register_types():
@@ -52,11 +54,32 @@ def register_types():
     prepare_resources()
     root = Path(__file__).parent
     definitions = json.loads((root / "data/types.json").read_text(encoding="utf-8"))
-    for cls, name in ((EComponentStateObject, "EComponentStateObject"), (AdvancedRectangle, "EAdvancedRectangle")):
+    for cls, name in (
+        (EComponentStateObject, "EComponentStateObject"),
+        (AdvancedRectangle, "EAdvancedRectangle"),
+    ):
         qmlRegisterType(cls, "EUI", 1, 0, name)
-    for cls, name in ((CodeTools, "CodeTools"), (PickerFileUtils, "PickerFileUtils"), (ImageIO, "ImageIO"), (TextDocument, "TextDocument"), (FileUploader, "FileUploader"), (ShadowRenderer, "ShadowRenderer"), (BackdropRenderer, "BackdropRenderer"), (WatermarkRenderer, "WatermarkRenderer"), (QrCodeRenderer, "QrCodeRenderer"), (ChartRenderer, "ChartRenderer"), (MasonryLayout, "MasonryLayout"), (CaptchaRenderer, "CaptchaRenderer"), (WindowActions, "WindowActions"), (EChartsBridge, "EChartsBridge")):
+    for cls, name in (
+        (CodeTools, "CodeTools"),
+        (PickerFileUtils, "PickerFileUtils"),
+        (ImageIO, "ImageIO"),
+        (TextDocument, "TextDocument"),
+        (FileUploader, "FileUploader"),
+        (ShadowRenderer, "ShadowRenderer"),
+        (BackdropRenderer, "BackdropRenderer"),
+        (WatermarkRenderer, "WatermarkRenderer"),
+        (QrCodeRenderer, "QrCodeRenderer"),
+        (ChartRenderer, "ChartRenderer"),
+        (MasonryLayout, "MasonryLayout"),
+        (CaptchaRenderer, "CaptchaRenderer"),
+        (WindowActions, "WindowActions"),
+        (EChartsBridge, "EChartsBridge"),
+    ):
         qmlRegisterType(cls, "EUI.Private", 1, 0, name)
+    explicit_overrides = QLibraryInfo.version().segments()[:2] >= [6, 12]
     for name, path in definitions["public"]:
+        if explicit_overrides and name in ("ETransfer", "ETreeSelect", "EUpload"):
+            path = path.removesuffix(".qml") + ".qt612.qml"
         qmlRegisterType(QUrl("qrc:/qt/qml/EUI/" + path), "EUI", 1, 0, name)
     for name, path in definitions["private"]:
         qmlRegisterType(QUrl("qrc:/qt/qml/EUI/" + path), "EUI.Private", 1, 0, name)
@@ -67,24 +90,54 @@ def register_types():
     _registered = True
 
 
-def initialize(engine, *, language="zh", dark=False):
-    """Register EUI's Python types and install its services on a QML engine."""
+def _install_services(engine, app):
     register_types()
-    if not QFontDatabase.families() and sys.platform == "win32":
+    first_engine = not getattr(app, "_eui_fonts_initialized", False)
+    if first_engine and sys.platform == "win32" and not QFontDatabase.families():
         fonts = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
         for name in ("msyh.ttc", "segoeui.ttf", "consola.ttf"):
             QFontDatabase.addApplicationFont(str(fonts / name))
     engine.addImportPath(str(Path(__file__).parent / "qml"))
-    services = dict(ELocale=Locale(engine), ETheme=Theme(engine), EDefaultConfig=DefaultConfig(engine), EPaletteManager=PaletteManager(engine), EDataUtils=DataUtils(engine), ETableIO=TableIO(engine), EValueUtils=ValueUtils(engine), ELayout=Layout(engine), RandomUtils=RandomUtils(engine), EAnimation=Animation(engine))
-    services["ELocale"].language = language
-    services["ETheme"].dark = dark
+    services = dict(
+        ELocale=Locale(engine),
+        ETheme=Theme(engine),
+        EDefaultConfig=DefaultConfig(engine),
+        EPaletteManager=PaletteManager(engine),
+        EDataUtils=DataUtils(engine),
+        ETableIO=TableIO(engine),
+        EValueUtils=ValueUtils(engine),
+        ELayout=Layout(engine),
+        RandomUtils=RandomUtils(engine),
+        EAnimation=Animation(engine),
+    )
     for name, instance in services.items():
         QQmlEngine.setObjectOwnership(instance, QQmlEngine.CppOwnership)
         engine.rootContext().setContextProperty(name, instance)
     engine.globalObject().setProperty("EDataUtils", engine.newQObject(services["EDataUtils"]))
-    QFontDatabase.addApplicationFont(":/qt/qml/EUI/font/EFont.ttf")
-    font = QFont(services["EDefaultConfig"].primaryFontFamily)
-    font.setPixelSize(14)
-    QGuiApplication.setFont(font)
+    if first_engine:
+        QFontDatabase.addApplicationFont(":/qt/qml/EUI/font/EFont.ttf")
+        font = QFontDatabase.systemFont(QFontDatabase.GeneralFont)
+        if app.font() == font:
+            font.setFamily(services["EDefaultConfig"].primaryFontFamily)
+            font.setPixelSize(13)
+            app.setFont(font)
+        app._eui_fonts_initialized = True
     engine._eui_services = services
+    return services
+
+
+def initialize(engine, *, language=None, dark=None):
+    """Install services once per engine. Only explicit settings override its current locale and theme."""
+    if not isinstance(engine, QQmlEngine):
+        raise TypeError("initialize() requires a QQmlEngine")
+    app = QGuiApplication.instance()
+    if not isinstance(app, QGuiApplication):
+        raise RuntimeError("Create a QGuiApplication before initializing EUI")
+    services = getattr(engine, "_eui_services", None)
+    if services is None:
+        services = _install_services(engine, app)
+    if language is not None:
+        services["ELocale"].language = language
+    if dark is not None:
+        services["ETheme"].dark = dark
     return services

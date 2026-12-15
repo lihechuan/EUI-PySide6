@@ -31,7 +31,7 @@ class CaptchaRenderer(PaintedItem):
         cell = self.width() / self.length
         font = QFont(painter.font())
         font.setBold(True)
-        font.setPixelSize(max(1, round(min(cell, self.height()) * .6)))
+        font.setPixelSize(max(1, int(min(cell, self.height()) * 0.6 + 0.5)))
         painter.setFont(font)
         painter.setPen(self.color)
         for index, char in enumerate(self._code):

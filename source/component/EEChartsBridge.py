@@ -1,10 +1,12 @@
 import json
+
 from PySide6.QtCore import QObject, Property, Signal, Slot, QUrl, QTimer
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtQuick import QQuickWindow
 
 from ..utils.qt import qt_property
 from ..style.palettes.EThemePalette import ThemePalette
+
 
 class EChartsBridge(QObject):
     changed = Signal()
@@ -24,7 +26,19 @@ class EChartsBridge(QObject):
     pageUrl = Property(QUrl, lambda self: QUrl("qrc:/qt/qml/EUI/charts/chart.html"), constant=True)
     supported = Property(bool, lambda self: QQuickWindow.sceneGraphBackend() != "software", constant=True)
     ready = Property(bool, lambda self: self._ready, notify=readyChanged)
-    errorString = Property(str, lambda self: self._error if self.supported else self._backend_error(), notify=changed)
+    errorString = Property(
+        str,
+        lambda self: (
+            self._error
+            if self.supported
+            else self._text(
+                "ChartRequiresOpenGl",
+                "This chart is unavailable with the Qt Quick software backend. "
+                "Use the default Qt Quick rendering backend.",
+            )
+        ),
+        notify=changed,
+    )
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -39,12 +53,15 @@ class EChartsBridge(QObject):
         self._timer.setSingleShot(True)
         self._timer.timeout.connect(self._publish)
 
-    def _backend_error(self):
+    def _text(self, key, fallback):
         from PySide6.QtCore import QFile, QIODevice
-        file = QFile(":/qt/qml/EUI/i18n/" + ("zh" if self.language.lower().startswith("zh") else "en") + ".json")
+
+        file = QFile(
+            ":/qt/qml/EUI/i18n/" + ("zh" if self.language.lower().startswith("zh") else "en") + ".json"
+        )
         if file.open(QIODevice.ReadOnly):
-            return json.loads(bytes(file.readAll()))["ChartRequiresOpenGl"]
-        return "This chart requires OpenGL."
+            return json.loads(bytes(file.readAll())).get(key, fallback)
+        return fallback
 
     @Slot("QVariantMap")
     @Slot("QVariantMap", "QVariantMap")
@@ -72,9 +89,31 @@ class EChartsBridge(QObject):
         text = dict(color=tokens["textRegular"].name(), fontFamily=QGuiApplication.font().family())
         line = dict(color=tokens["borderDefault"].name())
         axis = dict(axisLabel=text, axisLine=dict(lineStyle=line), splitLine=dict(lineStyle=line))
-        palette = dict(color=[theme.fetchColorForStyle(i).name() for i in (1, 2, 4, 5, 3)], textStyle=text, categoryAxis=axis, valueAxis=axis, logAxis=axis, timeAxis=axis, legend=dict(textStyle=text), backgroundColor=tokens["surfaceComponent"].name(), title=dict(textStyle=dict(color=tokens["textPrimary"].name())), tooltip=dict(textStyle=text, borderColor=line["color"], backgroundColor=tokens["surfaceComponent"].name()))
-        self.renderRequested.emit(json.dumps(dict(option=self._option, settings=self._settings, theme=palette, dark=self.dark, applyOption=self._dirty, renderer="svg" if self.renderer == "svg" else "canvas", locale="ZH" if self.language.lower().startswith("zh") else "EN")))
+        palette = dict(
+            color=[theme.fetchColorForStyle(i).name() for i in (1, 2, 4, 5, 3)],
+            textStyle=text,
+            categoryAxis=axis,
+            valueAxis=axis,
+            logAxis=axis,
+            timeAxis=axis,
+            legend=dict(textStyle=text),
+            backgroundColor=tokens["surfaceComponent"].name(),
+            title=dict(textStyle=dict(color=tokens["textPrimary"].name())),
+            tooltip=dict(
+                textStyle=text, borderColor=line["color"], backgroundColor=tokens["surfaceComponent"].name()
+            ),
+        )
+        packet = dict(
+            option=self._option,
+            settings=self._settings,
+            theme=palette,
+            dark=self.dark,
+            applyOption=self._dirty,
+            renderer="svg" if self.renderer == "svg" else "canvas",
+            locale="ZH" if self.language.lower().startswith("zh") else "EN",
+        )
         self._dirty = False
+        self.renderRequested.emit(json.dumps(packet))
 
     @Slot()
     def attach(self):
@@ -87,11 +126,9 @@ class EChartsBridge(QObject):
     @Slot()
     def clear(self):
         self._option = {}
-        self._dirty = False
-        self._timer.stop()
+        self._dirty = True
+        self._publish()
         self.optionChanged.emit()
-        if self._ready:
-            self.commandRequested.emit("clear", "{}")
 
     @Slot()
     def resize(self):
@@ -102,7 +139,9 @@ class EChartsBridge(QObject):
     def terminate(self, exitCode):
         self._attached = False
         self._timer.stop()
-        self.report("error", f"Chart process exited: {exitCode}")
+        self.report(
+            "error", self._text("ChartProcessFailed", "Chart process exited: %1").replace("%1", str(exitCode))
+        )
 
     @Slot("QVariantMap")
     def appendData(self, data):
@@ -121,17 +160,26 @@ class EChartsBridge(QObject):
     @Slot(str, str)
     def report(self, event, payload):
         if event in ("ready", "error"):
-            self._ready = event == "ready"
-            self._error = payload if event == "error" else ""
-            self.readyChanged.emit()
-            self.changed.emit()
+            ready = event == "ready"
+            message = "" if ready else payload
+            error_changed = self._error != message
+            self._error = message
+            if self._ready != ready:
+                self._ready = ready
+                self.readyChanged.emit()
+            if error_changed:
+                self.changed.emit()
             if event == "error":
                 self.failed.emit(payload)
             return
         if event == "finished":
             self.finished.emit()
             return
-        signal = {"click": self.clicked, "datazoom": self.dataZoomed, "legendselectchanged": self.legendSelected}.get(event)
+        signal = {
+            "click": self.clicked,
+            "datazoom": self.dataZoomed,
+            "legendselectchanged": self.legendSelected,
+        }.get(event)
         if signal:
             try:
                 parameters = json.loads(payload)

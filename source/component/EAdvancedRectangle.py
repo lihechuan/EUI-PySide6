@@ -1,17 +1,27 @@
 from PySide6.QtCore import QRectF, Qt
 from PySide6.QtGui import QColor, QPainterPath, QPen
-from PySide6.QtQml import QJSValue
+from PySide6.QtQml import QJSValue, qmlContext
 
 from ..utils.qt import qt_property
 from .PaintedItem import PaintedItem
 
+
 class AdvancedRectangle(PaintedItem):
     color = qt_property(QColor, "color", QColor("white"), notify=PaintedItem.changed)
     radius = qt_property("QVariant", "radius", [0, 0, 0, 0], notify=PaintedItem.changed)
-    borderWidth = qt_property(float, "borderWidth", 0., notify=PaintedItem.changed)
+    borderWidth = qt_property(float, "borderWidth", 0.0, notify=PaintedItem.changed)
     borderColor = qt_property(QColor, "borderColor", QColor("#409eff"), notify=PaintedItem.changed)
     borderStyle = qt_property(int, "borderStyle", 1, notify=PaintedItem.changed)
     dashPattern = qt_property("QVariantList", "dashPattern", [], notify=PaintedItem.changed)
+
+    def classBegin(self):
+        super().classBegin()
+        context = qmlContext(self)
+        if context:
+            theme = context.contextProperty("ETheme")
+            manager = context.contextProperty("EPaletteManager")
+            if theme is not None and manager is not None:
+                self.color = manager.ThemePalette.fetchThemeColor(theme.dark)
 
     def paint(self, painter):
         rect = self.boundingRect()
@@ -22,7 +32,19 @@ class AdvancedRectangle(PaintedItem):
         radius = self.radius.toVariant() if isinstance(self.radius, QJSValue) else self.radius
         radius = [radius] * 4 if isinstance(radius, (int, float)) else radius or []
         radii = [max(0, float(v)) for v in (list(radius) + [0] * 4)[:4]]
-        scale = min([1.] + [length / total for length, total in [(rect.width(), radii[0] + radii[1]), (rect.width(), radii[3] + radii[2]), (rect.height(), radii[0] + radii[3]), (rect.height(), radii[1] + radii[2])] if total > 0])
+        scale = min(
+            [1.0]
+            + [
+                length / total
+                for length, total in [
+                    (rect.width(), radii[0] + radii[1]),
+                    (rect.width(), radii[3] + radii[2]),
+                    (rect.height(), radii[0] + radii[3]),
+                    (rect.height(), radii[1] + radii[2]),
+                ]
+                if total > 0
+            ]
+        )
         tl, tr, br, bl = [v * scale for v in radii]
         path = QPainterPath()
         path.moveTo(rect.left() + tl, rect.top())

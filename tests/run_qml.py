@@ -10,8 +10,8 @@ os.environ.setdefault("QTWEBENGINE_CHROMIUM_FLAGS", "--disable-gpu")
 
 from PySide6.QtCore import QObject, Slot
 from PySide6.QtQml import QQmlEngine
-from PySide6.QtQuick import QQuickItem
-from PySide6.QtGui import QGuiApplication, QOpenGLContext
+from PySide6.QtQuick import QQuickItem, QQuickWindow
+from PySide6.QtGui import QColor, QGuiApplication, QOpenGLContext
 from PySide6.QtQuickTest import QUICK_TEST_MAIN_WITH_SETUP
 from PySide6.QtWebEngineQuick import QtWebEngineQuick
 
@@ -35,11 +35,23 @@ class Setup(QObject):
         engine.rootContext().setContextProperty("galleryTest", self)
         context = QOpenGLContext()
         engine.rootContext().setContextProperty("testOpenGlAvailable", context.create())
-        engine.rootContext().setContextProperty("testNativeDialogsAvailable", QGuiApplication.platformName() != "offscreen")
+        engine.rootContext().setContextProperty(
+            "testNativeDialogsAvailable", QGuiApplication.platformName() != "offscreen"
+        )
 
     @Slot(QQuickItem, result=int)
     def cursorShape(self, item):
         return item.window().cursor().shape().value if item and item.window() else 24
+
+    @Slot(QQuickWindow, float, float, result=QColor)
+    def windowPixel(self, window, x, y):
+        # The software backend can return a physical window image tagged with DPR 1.
+        image = window.grabWindow()
+        if image.isNull() or window.width() <= 0 or window.height() <= 0:
+            return QColor("transparent")
+        return image.pixelColor(
+            int(x * image.width() / window.width()), int(y * image.height() / window.height())
+        )
 
     @Slot(QQuickItem, result=int)
     def incubatingObjectCount(self, item):
@@ -62,4 +74,6 @@ class Setup(QObject):
 
 if __name__ == "__main__":
     QtWebEngineQuick.initialize()
-    raise SystemExit(QUICK_TEST_MAIN_WITH_SETUP("eui_pyside6", Setup, sys.argv, str(Path(__file__).parent / "qml")))
+    raise SystemExit(
+        QUICK_TEST_MAIN_WITH_SETUP("eui_pyside6", Setup, sys.argv, str(Path(__file__).parent / "qml"))
+    )

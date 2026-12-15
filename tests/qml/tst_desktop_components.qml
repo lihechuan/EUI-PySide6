@@ -106,6 +106,29 @@ TestCase {
         verify(!picker.open())
     }
 
+    function test_pickerButtonBackground() {
+        for (const dark of [false, true]) {
+            ETheme.setDark(dark)
+            for (const mode of ["open", "save", "folder"]) {
+                const source = mode === "folder" ? folderComponent : pickerComponent
+                const picker = createTemporaryObject(source, testCase, {mode: mode})
+                const button = findChild(picker, "filePickerBrowse")
+                verify(button !== null)
+                mouseMove(button, 12, 10)
+                mousePress(button, 12, 10)
+                try {
+                    verify(button.pressed)
+                    verify(!button.background || button.background.color.a === 0)
+                } finally {
+                    mouseMove(button, button.width + 30, 10)
+                    mouseRelease(button, button.width + 30, 10)
+                }
+                verify(!picker.popupVisible)
+                picker.visible = false
+            }
+        }
+    }
+
     function test_wizardValidationErrors() {
         const wizard = createTemporaryObject(wizardComponent, testCase)
         wizard.beforeLeave = function() { throw new Error("validation failed") }

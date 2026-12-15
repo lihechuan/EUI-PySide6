@@ -41,9 +41,9 @@ ComboBox {
     property string noMatchText: EControlConfig.textFor(control, "NoMatchingResults2", ELocale.texts)
     property string placeholderText: EControlConfig.textFor(control, "SelectAnOption", ELocale.texts)
 
-    readonly property var sourceOptions: normalizedOptions()
-    readonly property var selectedValues: multiple && EDataUtils.isArray(value) ? value : []
+    readonly property var sourceOptions: advanced ? normalizedOptions() : []
     readonly property bool hasValidationError: validationState === EValidationState.Error
+    readonly property var selectedValues: multiple && EDataUtils.isArray(value) ? value : []
     readonly property bool empty: multiple ? selectedValues.length === 0 : isEmptyValue(value)
     readonly property bool advanced: multiple || filterable || remote || grouped || optionDelegate !== null
     readonly property bool grouped: EDataUtils.isArray(model) && model.some(function(item) {
@@ -94,13 +94,6 @@ ComboBox {
         changed(value)
     }
 
-    function labelFor(key) {
-        const item = sourceOptions.find(function(option) {
-            return !option.group && valuesEqual(option.value, key)
-        })
-        return item ? item.label : String(key === undefined || key === null ? "" : key)
-    }
-
     function valuesEqual(left, right) {
         if (left === right)
             return true
@@ -113,6 +106,14 @@ ComboBox {
             highlightOption(1)
         const option = visibleOptions[optionList.currentIndex]
         return option && !option.group && !option.disabled ? selectValue(option.value) : false
+    }
+
+    function labelFor(key) {
+        const options = advanced ? sourceOptions : normalizedOptions()
+        const item = options.find(function(item) {
+            return !item.group && valuesEqual(item.value, key)
+        })
+        return item ? item.label : String(key === undefined || key === null ? "" : key)
     }
 
     function removeValue(key) {
@@ -159,6 +160,7 @@ ComboBox {
             if (error)
                 searchFailed(String(error))
         }
+
         try {
             const result = remoteMethod(query)
             if (result && typeof result.then === "function")
@@ -169,13 +171,16 @@ ComboBox {
                 })
             else
                 finish(result, "")
-        } catch (error) { finish(null, error) }
+        } catch (error) {
+            finish(null, error)
+        }
     }
 
     function selectValue(key) {
         if (!enabled || loading)
             return false
-        const option = sourceOptions.find(function(item) {
+        const options = advanced ? sourceOptions : normalizedOptions()
+        const option = options.find(function(item) {
             return !item.group && valuesEqual(item.value, key)
         })
         if (!option && !(filterable && allowCreate && String(key) === query.trim()))
@@ -253,7 +258,7 @@ ComboBox {
         selected: control.currentIndex === index
         highlighted: control.highlightedIndex === index
         width: ListView.view ? ListView.view.width : control.width
-        enabled: !(typeof modelData !== "undefined" && modelData && modelData.disabled)
+        enabled: !control.loading && !(typeof modelData !== "undefined" && modelData && modelData.disabled)
         leftPadding: EDefaultConfig.horizontalPadding(control.size) + 8
             + (control.indentRole && typeof modelData !== "undefined" && modelData
             ? Math.max(0, Number(modelData[control.indentRole]) || 0) * 16 : 0)
@@ -376,8 +381,9 @@ ComboBox {
                 ScrollBar.vertical: ScrollHandle {}
                 height: Math.min(Math.max(40, contentHeight), 228)
                 currentIndex: control.advanced ? -1 : control.highlightedIndex
-                model: control.popup.visible ? control.visibleOptions : null
-                delegate: control.advanced ? advancedLoader : basicOption
+                delegate: control.advanced ? advancedLoader : control.delegate
+                model: !control.popup.visible ? null : control.advanced
+                    ? control.visibleOptions : control.delegateModel
 
                 EText {
                     anchors.centerIn: parent
@@ -400,6 +406,10 @@ ComboBox {
 
     onEnabledChanged: if (!enabled)
         popup.close()
+    onActivated: function(index) {
+        if (!advanced)
+            changed(valueAt(index))
+    }
     onMultipleChanged: if (internal.completed)
         value = multiple ? [] : undefined
     onQueryChanged: {
@@ -434,21 +444,6 @@ ComboBox {
         interval: Math.max(0, control.debounce)
 
         onTriggered: control.requestRemote()
-    }
-    Component {
-        id: basicOption
-
-        OptionDelegate {
-            readonly property var option: modelData
-
-            size: control.size
-            text: option.label
-            width: optionList.width
-            selected: control.isSelected(option.value)
-            enabled: control.enabled && !control.loading && !option.disabled
-
-            onClicked: control.selectValue(option.value)
-        }
     }
     Component {
         id: advancedLoader

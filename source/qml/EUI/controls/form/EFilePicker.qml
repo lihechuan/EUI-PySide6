@@ -85,6 +85,7 @@ EInput {
     text: selectedUrls.map(function(url) { return pickerFiles.filePath(String(url)) }).join("; ")
     appendComponent: ETextButton {
         minHeight: 0
+        background: null
         implicitWidth: 34
         height: control.height
         iconSource: EIcons.ELLIPSIS
@@ -112,8 +113,8 @@ EInput {
         id: fileDialogComponent
 
         FileDialog {
-            currentFolder: control.folder
             title: control.dialogTitle
+            currentFolder: control.folder
             nameFilters: control.nameFilters
             fileMode: control.mode === "save" ? FileDialog.SaveFile
                 : control.multiple ? FileDialog.OpenFiles : FileDialog.OpenFile
@@ -122,13 +123,12 @@ EInput {
             onAccepted: control.acceptSelection(selectedFiles)
         }
     }
-
     Component {
         id: folderDialogComponent
 
         FolderDialog {
-            currentFolder: control.folder
             title: control.dialogTitle
+            currentFolder: control.folder
 
             onRejected: control.rejected()
             onAccepted: control.acceptSelection([selectedFolder])

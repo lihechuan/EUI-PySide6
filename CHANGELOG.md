@@ -1,5 +1,19 @@
 # 更新日志 / Changelog
 
+## 2026-12-15
+
+1. 每个 QML 引擎独立管理服务，重复初始化时保留未指定的设置和应用字体。打包资源兼容 Qt 6.12 的属性覆盖规则。
+2. 修复树表格编辑和选择后行标识丢失的问题。导入 XLSX 时按标签顺序跳过图表页，保留单元格中的换行，导入失败时保留原有数据。
+3. 修复上传队列取消、重试和替换文件时的状态同步，图片下载失败时保留目标文件。改进开关异步校验、穿梭框绑定和日期面板导航。
+4. 修复消息和通知关闭后仍占位、侧栏和提示在窗口卸载后弹出的问题。修正图表错误恢复、背景模糊任务退出和窗口边缘缩放。
+5. Gallery 切换语言和页面时同步更新示例与接口说明。测试程序检查退出阶段的错误，并单独运行性能测试。
+
+1. Isolate services per QML engine, preserve application fonts and unspecified settings on repeated initialization, and bundle property overrides for Qt 6.12.
+2. Preserve tree row identity during editing and selection. Skip chart sheets in workbook tab order, retain line breaks within cells and keep existing rows when an import fails.
+3. Keep upload state consistent through cancellation, retries and file replacement. Preserve existing files after failed downloads and improve switch validation, transfer bindings and calendar navigation.
+4. Release closed message and notification slots and avoid opening detached overlays. Fix chart recovery, blur worker shutdown and window resizing.
+5. Refresh Gallery examples and API details during navigation and language changes. Check for errors during shutdown and run timing tests separately.
+
 ## 2026-12-14
 
 1. 修复可编辑时间选择器在选中选项后失焦时重复提交的问题。穿梭框的自定义筛选函数抛出异常时仅隐藏出错的行。

@@ -8,6 +8,7 @@ from pathlib import Path
 from PySide6.QtCore import QIODevice, QSaveFile
 
 NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+REL_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 
 
 def column_name(index):
@@ -39,13 +40,42 @@ def write_workbook(path, matrix):
                 text = ET.SubElement(ET.SubElement(cell, "is"), "t")
                 text.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
                 text.text = "" if value is None else str(value)
+                if re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]", text.text):
+                    raise ValueError("Cell text contains an invalid XML character")
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr("[Content_Types].xml", '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>')
-        archive.writestr("_rels/.rels", '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>')
-        archive.writestr("xl/workbook.xml", f'<workbook xmlns="{NS}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Table" sheetId="1" r:id="rId1"/></sheets></workbook>')
-        archive.writestr("xl/_rels/workbook.xml.rels", '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>')
-        archive.writestr("xl/worksheets/sheet1.xml", ET.tostring(worksheet, encoding="utf-8", xml_declaration=True))
+        archive.writestr(
+            "[Content_Types].xml",
+            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+            '<Default Extension="xml" ContentType="application/xml"/>'
+            '<Override PartName="/xl/workbook.xml" '
+            'ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+            '<Override PartName="/xl/worksheets/sheet1.xml" '
+            'ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+            "</Types>",
+        )
+        archive.writestr(
+            "_rels/.rels",
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            f'<Relationship Id="rId1" Type="{REL_NS}/officeDocument" Target="xl/workbook.xml"/>'
+            "</Relationships>",
+        )
+        archive.writestr(
+            "xl/workbook.xml",
+            f'<workbook xmlns="{NS}" xmlns:r="{REL_NS}">'
+            '<sheets><sheet name="Table" sheetId="1" r:id="rId1"/></sheets>'
+            "</workbook>",
+        )
+        archive.writestr(
+            "xl/_rels/workbook.xml.rels",
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            f'<Relationship Id="rId1" Type="{REL_NS}/worksheet" Target="worksheets/sheet1.xml"/>'
+            "</Relationships>",
+        )
+        # XML parsers normalize literal CR and CRLF to LF before reading text.
+        content = ET.tostring(worksheet, encoding="utf-8", xml_declaration=True)
+        archive.writestr("xl/worksheets/sheet1.xml", content.replace(b"\r", b"&#13;"))
     output = QSaveFile(path)
     if not output.open(QIODevice.WriteOnly):
         raise OSError(output.errorString())
@@ -53,6 +83,61 @@ def write_workbook(path, matrix):
     if output.write(data) != len(data) or not output.commit():
         raise OSError(output.errorString())
     return dict(ok=True)
+
+
+def _worksheet_data(xml):
+    book = xml("xl/workbook.xml")
+    sheets = book.find(f"{{{NS}}}sheets")
+    if sheets is None or not len(sheets):
+        raise ValueError("The workbook has no worksheets")
+    relations = {}
+    for relation in xml("xl/_rels/workbook.xml.rels").findall(
+        "{http://schemas.openxmlformats.org/package/2006/relationships}Relationship"
+    ):
+        rid = relation.get("Id")
+        if not rid or rid in relations:
+            raise ValueError("Invalid workbook relationship ID")
+        relations[rid] = relation
+    for sheet in sheets.findall(f"{{{NS}}}sheet"):
+        relation = relations.get(sheet.get(f"{{{REL_NS}}}id"))
+        if relation is None or not relation.get("Type"):
+            raise ValueError("Invalid worksheet relationship")
+        if relation.get("Type") != REL_NS + "/worksheet":
+            continue
+        target = relation.get("Target", "")
+        if relation.get("TargetMode", "Internal") != "Internal" or not target:
+            raise ValueError("Invalid worksheet relationship")
+        if target.startswith("//") or ".." in target.split("/") or "\\" in target or ":" in target:
+            raise ValueError("Invalid worksheet path")
+        target = target[1:] if target.startswith("/") else "xl/" + target
+        worksheet = xml(target)
+        data = worksheet.find(f"{{{NS}}}sheetData")
+        if worksheet.tag != f"{{{NS}}}worksheet" or data is None:
+            raise ValueError("Invalid worksheet data")
+        return data
+    raise ValueError("The workbook has no worksheets")
+
+
+def _cell_value(cell, strings):
+    kind = cell.get("t")
+    text = cell.findtext(f"{{{NS}}}v", "")
+    if kind == "inlineStr":
+        return "".join(node.text or "" for node in cell.iter(f"{{{NS}}}t"))
+    if kind == "s":
+        index = int(text)
+        if not 0 <= index < len(strings):
+            raise ValueError("Invalid shared string index")
+        return strings[index]
+    if kind == "b" and text:
+        if text not in ("0", "1", "true", "false"):
+            raise ValueError("Invalid boolean cell")
+        return text in ("1", "true")
+    if kind in ("d", "str", "e") or not text:
+        return text
+    value = float(text)
+    if not math.isfinite(value):
+        raise ValueError("Non-finite numeric cell")
+    return value
 
 
 def read_workbook(path):
@@ -65,63 +150,46 @@ def read_workbook(path):
     with archive:
         if sum(item.file_size for item in archive.infolist()) > 128 * 1024 * 1024:
             raise ValueError("Expanded workbook exceeds 128 MiB")
+
         def xml(name):
-            content = archive.read(name)
+            try:
+                content = archive.read(name)
+            except zipfile.BadZipFile as error:
+                raise ValueError("Invalid workbook part") from error
             if b"<!DOCTYPE" in content or b"<!ENTITY" in content:
                 raise ValueError("XML entity declarations are not supported")
             try:
                 return ET.fromstring(content)
             except ET.ParseError as error:
                 raise ValueError("Invalid workbook XML") from error
+
         strings = []
         if "xl/sharedStrings.xml" in archive.namelist():
             strings = ["".join(node.itertext()) for node in xml("xl/sharedStrings.xml")]
-        book = xml("xl/workbook.xml")
-        sheets = book.find(f"{{{NS}}}sheets")
-        if sheets is None or not len(sheets):
-            raise ValueError("The workbook has no worksheets")
-        rid = sheets[0].get("{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id")
-        relation = next((r for r in xml("xl/_rels/workbook.xml.rels") if r.get("Id") == rid), None)
-        if relation is None or relation.get("TargetMode") == "External":
-            raise ValueError("Invalid worksheet relationship")
-        target = relation.get("Target", "")
-        if ".." in target.split("/") or "\\" in target or ":" in target:
-            raise ValueError("Invalid worksheet path")
-        target = target.lstrip("/") if target.startswith("/") else "xl/" + target
+        data = _worksheet_data(xml)
         matrix = []
-        for row in xml(target).iter(f"{{{NS}}}row"):
-            number = int(row.get("r", len(matrix) + 1))
+        for row in data.findall(f"{{{NS}}}row"):
+            number = len(matrix) + 1
+            if "r" in row.attrib:
+                if not re.fullmatch(r"[1-9][0-9]{0,6}", row.get("r")):
+                    raise ValueError("Invalid worksheet row index")
+                number = int(row.get("r"))
             if not len(matrix) < number <= 1048576:
                 raise ValueError("Invalid worksheet row index")
             matrix.extend([] for _ in range(number - len(matrix) - 1))
             values = []
-            for cell in row:
-                match = re.fullmatch(r"([A-Z]+)[0-9]+", cell.get("r", ""))
-                if not match:
-                    raise ValueError("Invalid cell reference")
-                column = 0
-                for char in match[1]:
-                    column = column * 26 + ord(char) - 64
-                if not 1 <= column <= 16384:
+            for cell in row.findall(f"{{{NS}}}c"):
+                column = len(values) + 1
+                if "r" in cell.attrib:
+                    match = re.fullmatch(r"([A-Z]{1,3})([1-9][0-9]{0,6})", cell.get("r"))
+                    if not match or int(match[2]) != number:
+                        raise ValueError("Invalid cell reference")
+                    column = 0
+                    for char in match[1]:
+                        column = column * 26 + ord(char) - 64
+                if not len(values) < column <= 16384:
                     raise ValueError("Invalid worksheet column index")
                 values.extend("" for _ in range(column - len(values)))
-                kind = cell.get("t")
-                text = cell.findtext(f"{{{NS}}}v", "")
-                if kind == "inlineStr":
-                    value = "".join(node.text or "" for node in cell.iter(f"{{{NS}}}t"))
-                elif kind == "s":
-                    index = int(text)
-                    if not 0 <= index < len(strings):
-                        raise ValueError("Invalid shared string index")
-                    value = strings[index]
-                elif kind == "b":
-                    value = text == "1"
-                elif kind in ("str", "e") or not text:
-                    value = text
-                else:
-                    value = float(text)
-                    if not math.isfinite(value):
-                        raise ValueError("Non-finite numeric cell")
-                values[column - 1] = value
+                values[column - 1] = _cell_value(cell, strings)
             matrix.append(values)
     return dict(ok=True, matrix=matrix)

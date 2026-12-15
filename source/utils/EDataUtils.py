@@ -6,6 +6,20 @@ from PySide6.QtQuick import QQuickItem
 
 from .data_algorithms import ALGORITHMS
 
+_OBJECT_IDENTITY = """
+(function() {
+    const ids = new WeakMap()
+    let next = 0
+    return function(value) {
+        if (value === null || (typeof value !== "object" && typeof value !== "function"))
+            return ""
+        if (!ids.has(value))
+            ids.set(value, String(++next))
+        return ids.get(value)
+    }
+})()
+"""
+
 
 def js_array(value, predicate=None):
     if not isinstance(value, QJSValue):
@@ -23,21 +37,28 @@ def js_value(value):
 class DataUtils(QObject):
     def __init__(self, engine):
         super().__init__(engine)
-        self.engine = engine
         self._algorithms = engine.evaluate(ALGORITHMS)
-        self._is_array = engine.evaluate("(function(v){return Array.isArray(v)||Object.prototype.toString.call(v)==='[object V4Sequence]'})")
-        self._identity = engine.evaluate("(function(){const ids=new WeakMap();let next=0;return function(v){if(v===null||(typeof v!=='object'&&typeof v!=='function'))return '';if(!ids.has(v))ids.set(v,String(++next));return ids.get(v)}})()")
+        self._is_array = self._algorithms.property("array")
+        self._identity = engine.evaluate(_OBJECT_IDENTITY)
+
+    @property
+    def engine(self):
+        return self.parent()
 
     def array(self, values):
         result = self.engine.newArray(len(values))
         for index, value in enumerate(values):
-            result.setProperty(index, value if isinstance(value, QJSValue) else self.engine.toScriptValue(value))
+            result.setProperty(
+                index, value if isinstance(value, QJSValue) else self.engine.toScriptValue(value)
+            )
         return result
 
     def object(self, **values):
         result = self.engine.newObject()
         for key, value in values.items():
-            result.setProperty(key, value if isinstance(value, QJSValue) else self.engine.toScriptValue(value))
+            result.setProperty(
+                key, value if isinstance(value, QJSValue) else self.engine.toScriptValue(value)
+            )
         return result
 
     @Slot(QJSValue, result=bool)
@@ -79,7 +100,13 @@ class DataUtils(QObject):
             return self.array(list(range(1, pages + 1)))
         start = max(2, min(pages - count + 2, max(1, min(pages, currentPage)) - (count - 3) // 2))
         end = min(pages - 1, start + count - 3)
-        return self.array([1] + ([0] if start > 2 else []) + list(range(start, end + 1)) + ([0] if end < pages - 1 else []) + [pages])
+        return self.array(
+            [1]
+            + ([0] if start > 2 else [])
+            + list(range(start, end + 1))
+            + ([0] if end < pages - 1 else [])
+            + [pages]
+        )
 
     @Slot(QJSValue, QJSValue, result=str)
     def cellText(self, row, column):
@@ -120,19 +147,31 @@ class DataUtils(QObject):
 
     @Slot(QJSValue, str, result=QJSValue)
     def treeEntry(self, nodes, key):
-        return next((node for node in self.items(nodes) if node.property("key").toString() == key), QJSValue(QJSValue.NullValue))
+        return next(
+            (node for node in self.items(nodes) if node.property("key").toString() == key),
+            QJSValue(QJSValue.NullValue),
+        )
 
     @Slot(QJSValue, QJSValue, result=QJSValue)
     def treeVisibleNodes(self, nodes, expandedKeys):
-        return self._algorithms.property("treeVisibleNodes").callWithInstance(self._algorithms, [nodes, expandedKeys])
+        return self._algorithms.property("treeVisibleNodes").callWithInstance(
+            self._algorithms, [nodes, expandedKeys]
+        )
 
     @Slot(QJSValue, QJSValue, bool, result=QJSValue)
     @Slot(QJSValue, QJSValue, bool, int, result=QJSValue)
     @Slot(QJSValue, QJSValue, bool, int, QJSValue, result=QJSValue)
     @Slot(QJSValue, QJSValue, bool, int, QJSValue, bool, result=QJSValue)
-    def treeNodes(self, model, expandedKeys, visibleOnly, initialLevel=0, parentPath=None, inheritedDisabled=False):
-        return self._algorithms.property("treeNodes").callWithInstance(self._algorithms, [model, expandedKeys, visibleOnly, initialLevel, parentPath or QJSValue(), inheritedDisabled])
+    def treeNodes(
+        self, model, expandedKeys, visibleOnly, initialLevel=0, parentPath=None, inheritedDisabled=False
+    ):
+        return self._algorithms.property("treeNodes").callWithInstance(
+            self._algorithms,
+            [model, expandedKeys, visibleOnly, initialLevel, parentPath or QJSValue(), inheritedDisabled],
+        )
 
     @Slot(QJSValue, QJSValue, bool, result=QJSValue)
     def menuEntries(self, model, openedIndexes, horizontal):
-        return self._algorithms.property("menuEntries").callWithInstance(self._algorithms, [model, openedIndexes, horizontal])
+        return self._algorithms.property("menuEntries").callWithInstance(
+            self._algorithms, [model, openedIndexes, horizontal]
+        )

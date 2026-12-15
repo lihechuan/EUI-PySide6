@@ -1,11 +1,24 @@
 from pathlib import Path
-from PySide6.QtCore import QObject, Slot, QUrl, QIODevice, QSaveFile, QSettings
+
+from PySide6.QtCore import QObject, Slot, QUrl, QIODevice, QSaveFile, QSettings, SignalInstance
 from PySide6.QtGui import QGuiApplication, QPdfWriter, QTextDocument
+from PySide6.QtQml import QJSValue
 from PySide6.QtPrintSupport import QPrinter, QPrinterInfo
 
 from .file_helpers import result, local_path
 
+
 class TableIO(QObject):
+    @Slot(QObject, str, QJSValue)
+    def emitTreeSignal(self, table, name, arguments):
+        # Retain JS objects in QVariant signal arguments. Recursive conversion can exhaust
+        # the GUI thread's native stack when a row contains a deep tree.
+        signal = getattr(table, name, None)
+        if not isinstance(signal, SignalInstance) or not arguments.isArray():
+            return
+        values = [arguments.property(i) for i in range(arguments.property("length").toUInt())]
+        signal.emit(*(v if v.isObject() or v.isUndefined() else v.toVariant() for v in values))
+
     @Slot(result=str)
     def clipboardText(self):
         return QGuiApplication.clipboard().text()
@@ -23,7 +36,8 @@ class TableIO(QObject):
         try:
             if Path(path).stat().st_size > 64 * 1024 * 1024:
                 return result(False, "The input exceeds 64 MiB")
-            return result(True, text=Path(path).read_text(encoding="utf-8-sig", errors="replace"))
+            with open(path, encoding="utf-8-sig", errors="replace", newline="") as stream:
+                return result(True, text=stream.read())
         except OSError as error:
             return result(False, str(error))
 
@@ -43,6 +57,7 @@ class TableIO(QObject):
     @Slot(QUrl, result="QVariantMap")
     def readWorkbook(self, url):
         from .workbook import read_workbook
+
         try:
             return read_workbook(local_path(url))
         except (OSError, ValueError, KeyError) as error:
@@ -51,6 +66,7 @@ class TableIO(QObject):
     @Slot(QUrl, "QVariantList", result="QVariantMap")
     def writeWorkbook(self, url, matrix):
         from .workbook import write_workbook
+
         try:
             return write_workbook(local_path(url), matrix)
         except (OSError, ValueError) as error:
@@ -76,6 +92,8 @@ class TableIO(QObject):
     @Slot(str, QUrl, str, result="QVariantMap")
     def printHtml(self, markup, url, printerName=""):
         path = local_path(url)
+        if not path and (not QUrl(url).isEmpty() or not printerName):
+            return result(False, "Specify a PDF file or a printer")
         document = QTextDocument()
         document.setHtml(markup)
         if path:
@@ -86,7 +104,10 @@ class TableIO(QObject):
             document.print_(writer)
             del writer
             return result(output.commit(), output.errorString())
-        if QGuiApplication.platformName() == "offscreen" or printerName not in QPrinterInfo.availablePrinterNames():
+        if (
+            QGuiApplication.platformName() == "offscreen"
+            or printerName not in QPrinterInfo.availablePrinterNames()
+        ):
             return result(False, "The printer is unavailable")
         printer = QPrinter(QPrinter.HighResolution)
         printer.setPrinterName(printerName)

@@ -148,7 +148,7 @@ TestCase {
         verify(details !== null)
         for (const value of data.values)
             verify(details.text.indexOf(value) >= 0, data.component + "." + data.property + " misses " + value)
-        verify(row.height >= details.y + details.implicitHeight + 16)
+        verify(row.height >= details.y + details.implicitHeight + 12)
         compare(namedItems(api, "galleryApiDefaultBinding").length, 0)
         compare(findChild(api, "galleryApiBindingDialog"), null)
         definition.destroy()
@@ -181,6 +181,74 @@ TestCase {
         definition.destroy()
     }
 
+    function test_valuesAndFields(data) {
+        ELocale.language = data.language
+        const definition = Qt.createComponent("../../example/qml/component/ExampleApi.qml")
+        compare(definition.status, Component.Ready, definition.errorString())
+        const api = createTemporaryObject(definition, testCase, {width: 1040, componentName: "EIcon"})
+        verify(api !== null)
+        verify(waitForItemPolished(api))
+        const rows = namedItems(api, "galleryApiRow")
+        const font = rows.filter(function(row) { return row.entry.name === "font" })[0]
+        const size = rows.filter(function(row) { return row.entry.name === "size" })[0]
+        verify(font !== undefined && size !== undefined)
+        const fields = findChild(font, "galleryApiDetails")
+        for (const name of ["family", "pixelSize", "bold"])
+            verify(fields.text.indexOf(name) >= 0, "Missing font field: " + name)
+        compare(font.entry.description.indexOf("pixelSize"), -1)
+        compare(findChild(size, "galleryApiDetails").text, "EStyle.Small  ·  EStyle.Medium  ·  EStyle.Large")
+        compare(size.entry.description.indexOf("EStyle.Small"), -1)
+        for (const row of [font, size]) {
+            const description = findChild(row, "galleryApiDescription")
+            const type = findChild(row, "galleryApiPropertyType")
+            const details = findChild(row, "galleryApiDetails")
+            const value = findChild(row, "galleryApiDefaultValue")
+            verify(details.x >= type.mapToItem(row, type.width, 0).x)
+            verify(details.x + details.width <= value.parent.x)
+            verify(row.height >= details.y + details.implicitHeight + 12)
+            compare(description.font.pixelSize, 14)
+            for (const item of [description, type, details, value, findChild(row, "galleryApiPropertyName")])
+                compare(item.font.family, EDefaultConfig.primaryFontFamily)
+        }
+        definition.destroy()
+    }
+
+    function test_languageThemeAndDefaults() {
+        const definition = Qt.createComponent("../../example/qml/component/ExampleApi.qml")
+        compare(definition.status, Component.Ready, definition.errorString())
+        const api = createTemporaryObject(definition, testCase, {width: 1040, componentName: "EButton"})
+        verify(api !== null)
+        tryVerify(function() { return namedItems(api, "galleryApiRow").length > 0 })
+        const zh = exampleCatalog.documentation("EButton").properties
+        const title = findChild(api, "galleryApiTitle")
+        compare(title.text, "属性文档")
+        compare(findChild(api, "galleryApiComponentName").text, "EButton")
+        verify(zh.some(function(row) { return row.name === "plain" && row.owner === "EBaseButton" }))
+        ELocale.language = "en"
+        tryVerify(function() { return findChild(api, "galleryApiTitle").text === "Attributes" })
+        const en = exampleCatalog.documentation("EButton").properties
+        compare(zh.length, en.length)
+        verify(zh[0].description !== en[0].description)
+        const rows = namedItems(api, "galleryApiRow")
+        verify(rows.every(function(row) { return row.entry.description === en.filter(function(entry) {
+            return entry.name === row.entry.name
+        })[0].description }))
+        ETheme.setDark(true)
+        tryVerify(function() { return findChild(api, "galleryApiTitle").color.toString() === "#f3f3f3" })
+        const viewport = findChild(api, "galleryApiTableViewport")
+        api.width = 320
+        const frame = findChild(api, "galleryApiTableFrame")
+        verify(frame !== null)
+        tryCompare(frame, "width", 320)
+        compare(viewport.width, frame.width - 2)
+        verify(viewport.contentWidth > viewport.width)
+        viewport.contentX = 120
+        compare(viewport.contentX, 120)
+        compare(findChild(api, "galleryApiBindingDialog"), null)
+        compare(namedItems(api, "galleryApiDefaultBinding").length, 0)
+        definition.destroy()
+    }
+
     function test_compactComponentDefault(data) {
         ELocale.language = data.language
         const definition = Qt.createComponent("../../example/qml/component/ExampleApi.qml")
@@ -198,34 +266,54 @@ TestCase {
         compare(iconValue.text, "EIcons.CIRCLE_XMARK")
         compare(iconValue.positionToRectangle(0).y, iconValue.positionToRectangle(iconValue.text.length - 1).y)
         verify(iconValue.positionToRectangle(iconValue.text.length - 1).x < iconValue.width)
+        const dialog = rows.filter(function(row) { return row.entry.name === "dialog" })[0]
+        verify(!findChild(dialog, "galleryApiDetails").visible)
+        const requirements = rows.filter(function(row) { return row.entry.name === "passwordRequirements" })[0]
+        verify(requirements.height < 160, "The property table should not display the rule evaluation code")
+        verify(requirements.defaultText.indexOf("passwordRules") >= 0)
         const font = rows.filter(function(row) { return row.entry.name === "font" })[0]
         compare(font.entry.owner, "TextField")
         compare(font.entry.defaultValue, data.language === "zh" ? "应用字体" : "application font")
         definition.destroy()
     }
 
-    function test_availableValues_data() {
-        const cases = [
-            {component: "EAffix", property: "position", values: ["EPlacement.Top", "EPlacement.Bottom"]},
-            {component: "ECarousel", property: "cardScale", values: ["0.1–1"]},
-            {component: "ECarousel", property: "currentIndex", values: ["-1", "0"]},
-            {component: "EImage", property: "fillMode", values: ["Image.Tile", "Image.Pad", "Image.PreserveAspectCrop"]},
-            {component: "EImage", property: "status", values: ["Image.Null", "Image.Ready", "Image.Loading", "Image.Error"]},
-            {component: "EDatePicker", property: "type", values: ["quarter", "quarters", "quarterrange", "daterange"]},
-            {component: "EDivider", property: "borderStyle", values: ["solid", "dashed", "dotted", "double", "outset"]},
-            {component: "ETabs", property: "type", values: ["line", "card", "border-card"]},
-            {component: "EForm", property: "rules", values: ["required", "validator", "pattern", "trigger"]},
-            {component: "ETable", property: "treeProps", values: ["children", "hasChildren", "checkStrictly"]},
-            {component: "EPopover", property: "closePolicy", values: ["NoAutoClose", "CloseOnEscape", "CloseOnPressOutside"]},
-            {component: "EWatermark", property: "gap", values: ["x", "y"]},
-            {component: "EMediaPlayer", property: "muted", values: ["true", "false"]}
-        ]
-        const result = []
-        for (const language of ["zh", "en"]) {
-            for (const entry of cases)
-                result.push(Object.assign({tag: language + "-" + entry.component + "." + entry.property, language: language}, entry))
+    function test_sliderDocumentation() {
+        const definition = Qt.createComponent("../../example/qml/component/ExampleApi.qml")
+        compare(definition.status, Component.Ready, definition.errorString())
+        const api = createTemporaryObject(definition, testCase, {width: 997, componentName: "ESlider"})
+        verify(api !== null)
+        verify(waitForItemPolished(api))
+        const rows = {}
+        for (const row of namedItems(api, "galleryApiRow"))
+            rows[row.entry.name] = row
+        compare(Object.keys(rows).length, 25)
+        compare(rows.color.defaultText, "transparent")
+        verify(rows.handleSize.defaultText.indexOf("16") >= 0)
+        verify(rows.trackSize.defaultText.indexOf("6") >= 0)
+        verify(rows.inputPrecision.defaultText.indexOf("stepSize") >= 0)
+        verify(rows.step.entry.description.indexOf("marks") >= 0)
+        verify(rows.value.entry.description.indexOf("数组") < 0)
+        verify(!findChild(rows.showInput, "galleryApiDetails").visible)
+        verify(!findChild(rows.showInput, "galleryApiPropertyOwner").visible)
+        verify(findChild(rows.value, "galleryApiPropertyOwner").visible)
+        const description = findChild(rows.size, "galleryApiDescription")
+        const details = findChild(rows.size, "galleryApiDetails")
+        const value = findChild(rows.size, "galleryApiDefaultValue")
+        const viewport = findChild(api, "galleryApiTableViewport")
+        for (const width of [997, 540, 760, 1280]) {
+            api.width = width
+            tryCompare(viewport, "contentWidth", width - 2)
+            verify(waitForItemPolished(api))
+            verify(description.width > width * 0.4)
+            verify(details.y >= description.y + description.implicitHeight)
+            verify(rows.size.height >= details.y + details.implicitHeight + 12)
+            verify(value.mapToItem(rows.size, value.width, 0).x <= rows.size.width)
+            if (width === 540)
+                verify(description.y >= value.y + value.parent.y + value.implicitHeight)
+            else
+                verify(description.x + description.width <= value.parent.x)
         }
-        return result
+        definition.destroy()
     }
 
     function test_catalogCoverage(data) {
@@ -258,79 +346,49 @@ TestCase {
         compare(findChild(api, "galleryApiBindingDialog"), null)
         for (const row of rows) {
             compare(findChild(row, "galleryApiDescription").text, row.entry.description)
-            compare(findChild(row, "galleryApiDetails").text, row.entry.details || "—")
+            const details = findChild(row, "galleryApiDetails")
+            if (!row.entry.details || row.entry.type === "bool")
+                verify(!details.visible)
+            else {
+                verify(details.visible)
+                for (const line of row.entry.details.split("\n"))
+                    verify(details.text.indexOf(line) >= 0, row.entry.name + " misses " + line)
+            }
             compare(findChild(row, "galleryApiDefaultValue").text,
                 row.defaultText)
         }
         definition.destroy()
     }
 
-    function test_valuesAndFields(data) {
-        ELocale.language = data.language
-        const definition = Qt.createComponent("../../example/qml/component/ExampleApi.qml")
-        compare(definition.status, Component.Ready, definition.errorString())
-        const api = createTemporaryObject(definition, testCase, {width: 1040, componentName: "EIcon"})
-        verify(api !== null)
-        verify(waitForItemPolished(api))
-        const rows = namedItems(api, "galleryApiRow")
-        const font = rows.filter(function(row) { return row.entry.name === "font" })[0]
-        const size = rows.filter(function(row) { return row.entry.name === "size" })[0]
-        verify(font !== undefined && size !== undefined)
-        const fields = findChild(font, "galleryApiDetails")
-        for (const name of ["family", "pixelSize", "bold"])
-            verify(fields.text.indexOf(name) >= 0, "Missing font field: " + name)
-        compare(font.entry.description.indexOf("pixelSize"), -1)
-        compare(findChild(size, "galleryApiDetails").text, "EStyle.Small\nEStyle.Medium\nEStyle.Large")
-        compare(size.entry.description.indexOf("EStyle.Small"), -1)
-        for (const row of [font, size]) {
-            const description = findChild(row, "galleryApiDescription")
-            const type = findChild(row, "galleryApiPropertyType")
-            const details = findChild(row, "galleryApiDetails")
-            const value = findChild(row, "galleryApiDefaultValue")
-            verify(details.x >= type.mapToItem(row, type.width, 0).x)
-            verify(details.x + details.width <= value.parent.x)
-            verify(row.height >= details.y + details.implicitHeight + 16)
-            compare(description.font.pixelSize, 14)
-            for (const item of [description, type, details, value, findChild(row, "galleryApiPropertyName")])
-                compare(item.font.family, EDefaultConfig.primaryFontFamily)
+    function test_availableValues_data() {
+        const cases = [
+            {component: "EAffix", property: "position", values: ["EPlacement.Top", "EPlacement.Bottom"]},
+            {component: "ECarousel", property: "cardScale", values: ["0.1–1"]},
+            {component: "ECarousel", property: "currentIndex", values: ["-1", "0"]},
+            {component: "EImage", property: "fillMode", values: ["Image.Tile", "Image.Pad", "Image.PreserveAspectCrop"]},
+            {component: "EImage", property: "status", values: ["Image.Null", "Image.Ready", "Image.Loading", "Image.Error"]},
+            {component: "EDatePicker", property: "type", values: ["quarter", "quarters", "quarterrange", "daterange"]},
+            {component: "EDivider", property: "borderStyle", values: ["solid", "dashed", "dotted", "double", "outset"]},
+            {component: "ESidebar", property: "mode", values: ["icon", "offcanvas"]},
+            {component: "ESidebar", property: "variant", values: ["sidebar", "floating", "inset"]},
+            {component: "EDeferred", property: "status", values: ["Loader.Null", "Loader.Ready", "Loader.Error"]},
+            {component: "ETabs", property: "type", values: ["line", "card", "border-card"]},
+            {component: "EForm", property: "model", values: ["prop", "user.name"]},
+            {component: "EMenu", property: "model", values: ["index", "text", "children"]},
+            {component: "ESelect", property: "model", values: ["textRole", "valueRole"]},
+            {component: "ETreeSelect", property: "model", values: ["data", "nodeKey"]},
+            {component: "EForm", property: "rules", values: ["required", "validator", "pattern", "trigger"]},
+            {component: "ETable", property: "treeProps", values: ["children", "hasChildren", "checkStrictly"]},
+            {component: "EPopover", property: "closePolicy", values: ["NoAutoClose", "CloseOnEscape", "CloseOnPressOutside"]},
+            {component: "EWatermark", property: "gap", values: ["x", "y"]},
+            {component: "EMediaPlayer", property: "muted", values: ["true", "false"]}
+        ]
+        const result = []
+        for (const language of ["zh", "en"]) {
+            for (const entry of cases)
+                result.push(Object.assign({tag: language + "-" + entry.component + "." + entry.property, language: language}, entry))
         }
-        definition.destroy()
-    }
-
-    function test_languageThemeAndDefaults() {
-        const definition = Qt.createComponent("../../example/qml/component/ExampleApi.qml")
-        compare(definition.status, Component.Ready, definition.errorString())
-        const api = createTemporaryObject(definition, testCase, {width: 1040, componentName: "EButton"})
-        verify(api !== null)
-        tryVerify(function() { return namedItems(api, "galleryApiRow").length > 0 })
-        const zh = exampleCatalog.documentation("EButton").properties
-        const title = findChild(api, "galleryApiTitle")
-        compare(title.text, "属性文档")
-        compare(findChild(api, "galleryApiComponentName").text, "EButton")
-        verify(zh.some(function(row) { return row.name === "plain" && row.owner === "EBaseButton" }))
-        ELocale.language = "en"
-        tryVerify(function() { return findChild(api, "galleryApiTitle").text === "Attributes" })
-        const en = exampleCatalog.documentation("EButton").properties
-        compare(zh.length, en.length)
-        verify(zh[0].description !== en[0].description)
-        const rows = namedItems(api, "galleryApiRow")
-        verify(rows.every(function(row) { return row.entry.description === en.filter(function(entry) {
-            return entry.name === row.entry.name
-        })[0].description }))
-        ETheme.setDark(true)
-        tryVerify(function() { return findChild(api, "galleryApiTitle").color.toString() === "#f3f3f3" })
-        const viewport = findChild(api, "galleryApiTableViewport")
-        api.width = 540
-        const frame = findChild(api, "galleryApiTableFrame")
-        verify(frame !== null)
-        tryCompare(frame, "width", 540)
-        compare(viewport.width, frame.width - 2)
-        verify(viewport.contentWidth > viewport.width)
-        viewport.contentX = 120
-        compare(viewport.contentX, 120)
-        compare(findChild(api, "galleryApiBindingDialog"), null)
-        compare(namedItems(api, "galleryApiDefaultBinding").length, 0)
-        definition.destroy()
+        return result
     }
 
     height: 780

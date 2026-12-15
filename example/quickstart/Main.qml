@@ -27,14 +27,15 @@ EApplicationWindow {
                 text: (window.english ? "Clicks: " : "点击次数：") + window.clickCount
             }
             EButton {
-                objectName: "addOneButton"
                 styleType: EStyle.Primary
+                objectName: "addOneButton"
                 text: window.english ? "Add one" : "加一"
 
                 onClicked: {
                     window.clickCount += 1
-                    app.message.open(window.english ? "Clicked " + window.clickCount + " times"
-                        : "已点击 " + window.clickCount + " 次")
+                    app.message.open(!window.english ? "已点击 " + window.clickCount + " 次"
+                        : window.clickCount === 1 ? "Clicked once"
+                        : "Clicked " + window.clickCount + " times")
                 }
             }
         }

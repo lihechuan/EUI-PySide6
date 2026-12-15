@@ -20,9 +20,11 @@ TestCase {
         dragHandle(loader.item, false)
         window.showComponent(exampleCatalog.find("EECharts"))
         tryCompare(loader, "status", Loader.Ready)
-        GalleryUtils.loadExamples(testCase, loader.item)
-        verify(loader.item.contentHeight > loader.item.height * 10)
-        dragHandle(loader.item, false)
+        const page = loader.item
+        tryCompare(page, "layoutReady", true)
+        GalleryUtils.loadExamples(testCase, page)
+        tryVerify(function() { return page.height > 0 && page.contentHeight > page.height * 10 })
+        dragHandle(page, false)
         const navigation = findChild(window, "galleryNavigation")
         tryVerify(function() { return navigation.contentHeight > navigation.height })
         navigation.contentY = 0
@@ -86,7 +88,7 @@ TestCase {
         id: apiComponent
 
         Gallery.ExampleApi {
-            width: 540
+            width: 320
             componentName: "EIcon"
         }
     }

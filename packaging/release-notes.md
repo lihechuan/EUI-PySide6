@@ -1,7 +1,6 @@
-1. Fix Wizard step synchronization, removed Anchor targets, CommandPalette sizing, and InfiniteScroll loading at the distance boundary.
-2. Fix stale Card, Statistic, Collapse, and Timeline slot sizes and Loader binding loops when restoring custom content.
-3. Fix DynamicDialog completion during closing and reopening, and prevent duplicate content creation when switching components and parameters.
-4. Fix repeated Terminal completion callbacks and commands remaining busy when output conversion fails.
-5. Fix Calendar day-range boundaries and Deferred/AnimateOnScroll visibility after ancestor or explicit viewport movement.
-6. Fix Image placeholder binding loops and preview event warnings, Ripple initial-frame pixels, and BorderBeam edge color accumulation.
-7. Give Windows source launches a dedicated Gallery taskbar application identity.
+1. Keep settings and services independent across QML engines and preserve the host application's font.
+2. Preserve tree row identity when editing and selecting rows, skip chart sheets during XLSX imports and retain line breaks in exported cells.
+3. Keep switch and transfer bindings intact during asynchronous changes and prevent duplicate submissions from editable time selectors.
+4. Support upload cancellation, retries and file replacement without losing queued files, and protect existing images when a download fails.
+5. Fix floating menu hover, message and notification placement, and delayed overlays when their windows close.
+6. Improve chart recovery and background blur cleanup, and keep Gallery examples and API details in sync when switching languages.

@@ -37,7 +37,7 @@ macOS 使用 `python3 -m venv .venv`，后续将 `.\.venv\Scripts\python.exe` �
 从 [GitHub Releases](https://github.com/lihechuan/EUI-PySide6/releases) 下载 `.whl`，在应用自己的环境中安装：
 
 ```powershell
-python -m pip install ./eui_pyside6-1.3.3-py3-none-any.whl
+python -m pip install ./eui_pyside6-1.4.0-py3-none-any.whl
 ```
 
 开发时使用 `python -m pip install -e /path/to/EUI-PySide6` 安装源码目录。发行包名为 `EUI-PySide6`，Python 导入名为 `eui`；`eui_gallery` 是独立示例包。接入组件库无需让自己的应用加载 Gallery。
@@ -483,7 +483,7 @@ EAnimation.play(card, "slideInUp", { duration: 300, distance: 24 })
 
 ### 4.8 1.2.0 桌面应用组件
 
-以下桌面组件在软件版本 `1.2.0` 中引入。组件目录的 `introducedIn` 与当前构建版本一致时，Gallery 导航显示绿色“新增”标签，总览集中列出这些组件；详情保留引入版本。当前 `1.3.3` 是修复版本，`1.2.0` 和 `1.3.0` 引入的组件不会显示当前版本的新增标记。
+以下桌面组件在软件版本 `1.2.0` 中引入。组件目录的 `introducedIn` 与当前构建版本一致时，Gallery 导航显示绿色“新增”标签，总览集中列出这些组件；详情保留引入版本。在 `1.4.0` 中，`1.2.0` 和 `1.3.0` 引入的组件保留原引入版本，不显示“新增”标签。
 
 | 组件 | 用途 | 关键接口 |
 | --- | --- | --- |

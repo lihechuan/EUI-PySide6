@@ -37,7 +37,7 @@ Run `python main.py --language en` using the environment above. Search for `EBut
 Download the `.whl` from [GitHub Releases](https://github.com/lihechuan/EUI-PySide6/releases), then install it in your application's environment:
 
 ```powershell
-python -m pip install ./eui_pyside6-1.3.3-py3-none-any.whl
+python -m pip install ./eui_pyside6-1.4.0-py3-none-any.whl
 ```
 
 For development, `python -m pip install -e /path/to/EUI-PySide6` installs this checkout. The distribution is named `EUI-PySide6`; its import package is `eui`. `eui_gallery` is the separate example package. The component library does not require your application to load the Gallery.
@@ -482,7 +482,7 @@ Animations control visual appearance; application logic manages `visible`, `enab
 
 ### 4.8 Desktop components introduced in 1.2.0
 
-The desktop components below were introduced in software version `1.2.0`. When a catalog entry's `introducedIn` matches the current build version, Gallery navigation shows a green **New** badge and the overview lists those components together; component details retain the introduction version. The current `1.3.3` is a fix release, so components introduced in `1.2.0` and `1.3.0` do not show current-version badges.
+The desktop components below were introduced in software version `1.2.0`. When a catalog entry's `introducedIn` matches the current build version, Gallery navigation shows a green **New** badge and the overview lists those components together; component details retain the introduction version. In `1.4.0`, components introduced in `1.2.0` and `1.3.0` retain their original version numbers without a **New** badge.
 
 | Component | Purpose | Main API |
 | --- | --- | --- |

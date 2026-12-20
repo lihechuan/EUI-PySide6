@@ -142,3 +142,32 @@ else:
         shiboken6.delete(control)
         self.assertFalse(shiboken6.isValid(first))
         self.assertFalse(shiboken6.isValid(second))
+
+    def test_qml_delegates_keep_independent_palette_states(self):
+        engine = QQmlApplicationEngine()
+        palette = initialize(engine)["EPaletteManager"]
+        engine.loadData(
+            b"""import QtQuick
+Item {
+    Repeater {
+        model: 128
+
+        delegate: Item {
+            readonly property QtObject paletteState: EPaletteManager.createStateObject(this, 1)
+
+            objectName: "control"
+        }
+    }
+}""",
+            QUrl(),
+        )
+        self.assertEqual(len(engine.rootObjects()), 1)
+        root = engine.rootObjects()[0]
+        controls = [item for item in root.childItems() if item.objectName() == "control"]
+        self.assertEqual(len(controls), 128)
+        for control in controls:
+            state = control.property("paletteState")
+            self.assertIs(state.parent(), control)
+            self.assertIs(palette.createStateObject(control, 1), state)
+        shiboken6.delete(root)
+        self.assertFalse(palette._states)

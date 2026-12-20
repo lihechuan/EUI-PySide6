@@ -1,3 +1,4 @@
+import shiboken6
 from PySide6.QtCore import QObject, Property, Slot
 
 from ...state.EComponentStateObject import ComponentState, EComponentStateObject
@@ -26,7 +27,8 @@ class PaletteManager(QObject):
     def createStateObject(self, parent, role=0):
         if parent is None:
             return None
-        key = (id(parent), role)
+        # QML can recreate the Python wrapper while the same control is still alive.
+        key = (shiboken6.getCppPointer(parent)[0], role)
         if key not in self._states:
             self._states[key] = EComponentStateObject(parent)
             parent.destroyed.connect(lambda *_, k=key: self._states.pop(k, None))

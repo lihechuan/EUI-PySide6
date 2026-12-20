@@ -7,6 +7,16 @@ import QtTest 1.2
 TestCase {
     id: testCase
 
+    function test_initialColorAndAlpha() {
+        const panel = createTemporaryObject(alphaPanel, testCase)
+        compare(panel.value, "#80409eff")
+        verify(Math.abs(panel.alpha - 128 / 255) < 0.001)
+        panel.colorFormat = "prgb"
+        compare(panel.value, "rgba(25%, 62%, 100%, 0.502)")
+        panel.colorFormat = "hex"
+        compare(panel.value, "#80409eff")
+    }
+
     function test_namedColorFormatAndValidation() {
         const panel = createTemporaryObject(colorComponent, testCase, {colorFormat: "name"})
         verify(panel.selectColor("purple"))
@@ -1168,6 +1178,15 @@ TestCase {
         id: formComponent
 
         FormControls.EForm {}
+    }
+    Component {
+        id: alphaPanel
+
+        FormControls.EColorPickerPanel {
+            showAlpha: true
+            colorFormat: "rgb"
+            value: "#80409eff"
+        }
     }
     Component {
         id: colorComponent

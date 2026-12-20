@@ -172,6 +172,89 @@ TestCase {
         verify(highlighted.indexOf("/*&nbsp;open") >= 0)
     }
 
+    function test_messageActions() {
+        const component = Qt.createComponent("../../example/qml/component/App.qml")
+        compare(component.status, Component.Ready, component.errorString())
+        const window = createTemporaryObject(component, null)
+        verify(window !== null, component.errorString())
+        window.showComponent(exampleCatalog.find("EMessage"))
+        const loader = findChild(window, "galleryLoader")
+        tryCompare(loader, "status", Loader.Ready)
+        waitForRendering(window.contentItem)
+        GalleryUtils.loadExamples(testCase, loader.item)
+        const center = findChild(loader.item, "galleryMessageCenter")
+        const actions = findChild(loader.item, "galleryMessageActions")
+        verify(center !== null && actions !== null)
+        actions.children[0].clicked()
+        tryCompare(center, "count", 1)
+        actions.children[1].clicked()
+        tryCompare(center, "count", 2)
+        actions.children[3].clicked()
+        tryCompare(center, "count", 1)
+        actions.children[2].clicked()
+        actions.children[2].clicked()
+        tryCompare(center, "count", 2)
+        actions.children[4].clicked()
+        tryCompare(center, "count", 0)
+        window.close()
+    }
+
+    function test_selectedNavigationVisible() {
+        const component = Qt.createComponent("../../example/qml/component/App.qml")
+        compare(component.status, Component.Ready, component.errorString())
+        const window = createTemporaryObject(component, null, { asynchronousLoading: false })
+        verify(window !== null, component.errorString())
+        window.showComponent(exampleCatalog.find("EStatusView"))
+        const viewport = findChild(window, "galleryNavigation")
+        const visibleSelection = function() {
+            const entries = itemsNamed(viewport, "galleryNavEntry")
+            const entry = entries.find(function(item) { return item.selected && item.visible })
+            if (!entry)
+                return false
+            const y = entry.mapToItem(viewport, 0, 0).y
+            return y >= 0 && y + entry.height <= viewport.height
+        }
+        waitForRendering(window.contentItem)
+        tryVerify(visibleSelection, 1200)
+        window.height = 600
+        waitForRendering(window.contentItem)
+        tryVerify(visibleSelection, 1200)
+        window.showComponent(exampleCatalog.find("EMegaMenu"))
+        waitForRendering(window.contentItem)
+        tryVerify(visibleSelection, 1200)
+        window.close()
+    }
+
+    function test_formItemOverrides() {
+        const component = Qt.createComponent("../../example/qml/component/App.qml")
+        compare(component.status, Component.Ready, component.errorString())
+        const window = createTemporaryObject(component, null)
+        verify(window !== null, component.errorString())
+        window.showComponent(exampleCatalog.find("EFormItem"))
+        const loader = findChild(window, "galleryLoader")
+        tryCompare(loader, "status", Loader.Ready)
+        waitForRendering(window.contentItem)
+        GalleryUtils.loadExamples(testCase, loader.item)
+        const fields = []
+        for (let index = 1; index <= 3; ++index) {
+            const section = findChild(loader.item, "showcaseEFormItem" + index)
+            const content = findChild(section, "galleryPreviewContent")
+            const form = content.children[0].children[0]
+            fields.push(form.formItems()[0])
+        }
+        compare(fields[0].labelPosition, "left")
+        compare(fields[0].labelWidth, 100)
+        verify(fields[1].validateOnChange)
+        fields[1].field.text = "OK"
+        tryCompare(fields[1], "hasValidationError", true)
+        fields[1].field.text = "valid"
+        tryCompare(fields[1], "validationState", EValidationState.Success)
+        verify(fields[2].formDisabled)
+        verify(fields[2].hideRequiredAsterisk)
+        verify(!fields[2].field.enabled)
+        window.close()
+    }
+
     function test_formFeedbackAndReset() {
         ELocale.language = "en"
         const component = Qt.createComponent("../../example/qml/component/App.qml")
@@ -189,6 +272,9 @@ TestCase {
         verify(item !== null)
         verify(feedback !== null)
         compare(item.fieldValue, "demo@example.com")
+        item.field.text = "valid@example.com"
+        mouseClick(findChild(loader.item, "galleryFormValidate"))
+        tryCompare(item, "validationState", EValidationState.Success)
         item.field.text = "invalid"
         mouseClick(findChild(loader.item, "galleryFormValidate"))
         tryCompare(item, "hasValidationError", true)

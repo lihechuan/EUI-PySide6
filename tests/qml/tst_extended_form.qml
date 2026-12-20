@@ -4,6 +4,15 @@ import QtQuick 2.15
 import QtTest 1.2
 
 TestCase {
+    function test_otpMasking() {
+        const first = findChild(otp, "otpDigit0")
+        compare(first.passwordRequirements.length, 0)
+        otp.masked = true
+        compare(first.echoMode, TextInput.Password)
+        otp.masked = false
+        compare(first.echoMode, TextInput.Normal)
+    }
+
     function test_transferDisabledAndUnknown() {
         verify(transfer.move([1, 2, 999], true))
         compare(transfer.value, [1])

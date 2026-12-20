@@ -3,6 +3,23 @@ import re
 from PySide6.QtCore import QObject, Slot
 from PySide6.QtGui import QColor, QGuiApplication
 
+
+_KEYWORDS = frozenset(
+    "as if on for let new var else case break const while import return signal switch default property readonly "
+    "continue function".split()
+)
+_TOKENS = re.compile(
+    r"(?P<comment>//[^\n]*|/\*.*?(?:\*/|\Z))"
+    r"|(?P<string>\"(?:\\.|[^\"\\])*(?:\"|\\?\Z)|'(?:\\.|[^'\\])*(?:'|\\?\Z)|`(?:\\.|[^`\\])*(?:`|\\?\Z))"
+    r"|(?P<number>0[xX][\da-fA-F]*|\d[\d.]*(?:[eE][+-]?\d+)?)"
+    r"|(?P<identifier>[^\W\d]\w*)"
+    r"|(?P<punctuation>[\[\]{}():,.])"
+    r"|\s+|.",
+    re.DOTALL,
+)
+_PROPERTY_END = re.compile(r"\s*:")
+
+
 class CodeTools(QObject):
     @Slot(str, result=bool)
     def copyText(self, text):
@@ -11,13 +28,35 @@ class CodeTools(QObject):
 
     @Slot(str, "QVariantMap", result=str)
     def highlight(self, code, colors):
-        keywords = set("as if on for let new var else case break const while import return signal switch default property readonly continue function".split())
-        pattern = r'//[^\n]*|/\*[\s\S]*?(?:\*/|$)|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b|[^\w/]+|/'
+        palette = {}
+        for role, value in colors.items():
+            color = QColor(value)
+            if color.isValid():
+                palette[role] = color.name()
+
+        def span(value, role):
+            color = palette.get(role)
+            return f'<span style="color:{color};">{value}</span>' if color else value
+
         chunks = []
-        for match in re.finditer(pattern + "|.", code):
+        previous = ""
+        for match in _TOKENS.finditer(code):
             token = match.group()
-            role = "comment" if token.startswith(("//", "/*")) else "string" if token.startswith(('"', "'", "`")) else "keyword" if token in keywords else "literal" if token in ("true", "false", "null", "undefined") else "number" if token[0].isdigit() else "type" if token[0].isupper() else ""
-            escaped = html.escape(token).replace("\t", "    ").replace(" ", "&nbsp;").replace("\r\n", "\n").replace("\n", "<br/>")
-            color = QColor(colors.get(role, ""))
-            chunks.append(f'<span style="color:{color.name()};">{escaped}</span>' if role and color.isValid() else escaped)
-        return "".join(chunks)
+            role = match.lastgroup
+            if role == "identifier":
+                if token in _KEYWORDS:
+                    role = "keyword"
+                elif token in ("true", "false", "null", "undefined"):
+                    role = "literal"
+                elif _PROPERTY_END.match(code, match.end()):
+                    role = "property"
+                elif previous == ".":
+                    role = "member"
+                else:
+                    role = "type" if token[0].isupper() else None
+            if not token.isspace():
+                previous = token
+            escaped = html.escape(token, quote=False).replace('"', "&quot;")
+            escaped = escaped.replace("\r\n", "\n").replace("\r", "\n").replace("\n", "<br/>")
+            chunks.append(span(escaped.replace("\t", "    ").replace(" ", "&nbsp;"), role))
+        return span("".join(chunks), "plain")

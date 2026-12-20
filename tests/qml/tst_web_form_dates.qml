@@ -13,6 +13,17 @@ TestCase {
         verify(waitForItemPolished(window.contentItem))
     }
 
+    function test_timeRangeDisplay() {
+        const times = createTemporaryObject(presetTimeRange, testCase)
+        compare(times.text, "09:00 — 16:30")
+        times.format = "HH:mm:ss"
+        compare(times.text, "09:00:00 — 16:30:00")
+        times.format = ""
+        times.showSeconds = false
+        compare(times.text, "09:00 — 16:30")
+        compare(times.value, ["09:00:00", "16:30:00"])
+    }
+
     function test_timeSelectEditableOnlyExistingChoices() {
         const item = createTemporaryObject(timeSelectComponent, window.contentItem,
             {editable: true, start: "09:00", end: "10:00", format: "hh:mm A"})
@@ -38,6 +49,20 @@ TestCase {
         compare(item.text, "20/10/2026")
         item.maxDate = "2026-10-25"
         verify(!item.commitInput("26/10/2026"))
+    }
+
+    function test_dateRangeDisplay() {
+        const dates = createTemporaryObject(presetDateRange, testCase)
+        compare(dates.text, "11/10/2026 — 20/10/2026")
+        dates.type = "dates"
+        compare(dates.text, "11/10/2026, 20/10/2026")
+        dates.type = "daterange"
+        dates.rangeSeparator = " ~ "
+        dates.format = "YYYY.MM.DD"
+        compare(dates.text, "2026.10.11 ~ 2026.10.20")
+        verify(!dates.commitInput("2026.10.20 ~ 2026.10.11"))
+        compare(dates.text, "2026.10.11 ~ 2026.10.20")
+        compare(dates.value, ["2026-10-11", "2026-10-20"])
     }
 
     function test_formatOnlyUsesRequestedLocaleNames() {
@@ -342,6 +367,27 @@ TestCase {
         width: 900
         height: 760
         visible: true
+    }
+    Component {
+        id: presetDateRange
+
+        FormControls.EDatePicker {
+            readOnly: false
+            type: "daterange"
+            format: "DD/MM/YYYY"
+            valueFormat: "YYYY-MM-DD"
+            value: ["2026-10-11", "2026-10-20"]
+        }
+    }
+    Component {
+        id: presetTimeRange
+
+        FormControls.ETimePicker {
+            isRange: true
+            format: "HH:mm"
+            valueFormat: "HH:mm:ss"
+            value: ["09:00:00", "16:30:00"]
+        }
     }
     Component {
         id: dateComponent

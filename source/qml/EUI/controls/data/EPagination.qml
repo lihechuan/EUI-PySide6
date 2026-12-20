@@ -46,10 +46,6 @@ Control {
     signal previousClicked(int page)
     signal changed(int page, int pageSize)
 
-    function normalizePage() {
-        currentPage = Math.max(1, Math.min(pageCount, currentPage))
-    }
-
     function visiblePages() {
         return EDataUtils.visiblePages(pageCount, currentPage, pagerCount)
     }
@@ -66,6 +62,14 @@ Control {
             return false
         previousClicked(currentPage)
         return true
+    }
+
+    function normalizePage() {
+        if (!internal.completed)
+            return
+        const page = Math.max(1, Math.min(pageCount, currentPage))
+        if (page !== currentPage)
+            currentPage = page
     }
 
     function setPage(page) {
@@ -130,7 +134,16 @@ Control {
 
     onPageCountChanged: normalizePage()
     onCurrentPageChanged: normalizePage()
+    Component.onCompleted: {
+        internal.completed = true
+        normalizePage()
+    }
 
+    QtObject {
+        id: internal
+
+        property bool completed: false
+    }
     Item {
         id: customContent
 

@@ -129,6 +129,7 @@ TestCase {
         compare(loader.item.selectedComponent, "ETable")
         verify(waitForItemPolished(loader.item))
         tryVerify(function() { return findChild(loader.item, "advancedSectionVirtual") !== null })
+        tryCompare(loader.item, "exampleCount", 14)
         compare(findChild(loader.item, "advancedVirtualTable"), null)
         const virtualSection = findChild(loader.item, "advancedSectionVirtual")
         loader.item.contentY = virtualSection.mapToItem(loader.item.contentItem, 0, 0).y - 16

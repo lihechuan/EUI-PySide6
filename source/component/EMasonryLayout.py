@@ -1,35 +1,76 @@
-from PySide6.QtCore import Signal
+from math import isfinite
+
+from PySide6.QtCore import QObject, Property, Signal, Slot
 from PySide6.QtQuick import QQuickItem
 
-from ..utils.qt import qt_property
 
 class MasonryLayout(QQuickItem):
     changed = Signal()
-    columns = qt_property(int, "columns", 3, notify=changed, hook="polish")
-    spacing = qt_property(float, "spacing", 12., notify=changed, hook="polish")
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self._values = {}
-        self._watched = set()
-        self.childrenChanged.connect(self.polish)
-        self.widthChanged.connect(self.polish)
+        self._columns = 3
+        self._spacing = 12.0
+        self._connections = []
+        self._children_dirty = True
+        self.childrenChanged.connect(self._children_changed)
+        self.widthChanged.connect(self._schedule)
+
+    @Property(int, notify=changed)
+    def columns(self):
+        return self._columns
+
+    @columns.setter
+    def columns(self, value):
+        value = min(64, max(1, value))
+        if value != self._columns:
+            self._columns = value
+            self.polish()
+            self.changed.emit()
+
+    @Property(float, notify=changed)
+    def spacing(self):
+        return self._spacing
+
+    @spacing.setter
+    def spacing(self, value):
+        value = max(0.0, value) if isfinite(value) else 0.0
+        if value != self._spacing:
+            self._spacing = value
+            self.polish()
+            self.changed.emit()
+
+    @Slot()
+    def _schedule(self):
+        self.polish()
+
+    @Slot()
+    def _children_changed(self):
+        self._children_dirty = True
+        self.polish()
 
     def updatePolish(self):
-        columns = max(1, min(128, self.columns))
-        spacing = max(0, self.spacing)
-        width = max(0, (self.width() - spacing * (columns - 1)) / columns)
-        heights = [0.] * columns
-        for child in self.childItems():
-            if id(child) not in self._watched:
-                self._watched.add(id(child))
-                child.heightChanged.connect(self.polish)
-                child.visibleChanged.connect(self.polish)
+        children = self.childItems()
+        if self._children_dirty:
+            self._children_dirty = False
+            for connection in self._connections:
+                QObject.disconnect(connection)
+            self._connections = [
+                signal.connect(self._schedule)
+                for child in children
+                for signal in (child.heightChanged, child.implicitHeightChanged, child.visibleChanged)
+            ]
+
+        width = max(0.0, (self.width() - self.spacing * (self.columns - 1)) / self.columns)
+        heights = [0.0] * self.columns
+        for child in children:
             if not child.isVisible():
                 continue
-            column = min(range(columns), key=lambda c: heights[c])
-            child.setX(column * (width + spacing))
-            child.setY(heights[column])
             child.setWidth(width)
-            heights[column] += child.height() + spacing
-        self.setImplicitHeight(max(0, max(heights) - spacing))
+            if child.height() <= 0:
+                continue
+            column = min(range(self.columns), key=heights.__getitem__)
+            child.setX(column * (width + self.spacing))
+            child.setY(heights[column])
+            heights[column] += child.height() + self.spacing
+        self.setImplicitHeight(max(0.0, max(heights) - self.spacing))

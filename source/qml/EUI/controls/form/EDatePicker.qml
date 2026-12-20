@@ -5,8 +5,8 @@ import "EPickerFormats.js" as PickerFormats
 import "../config/EControlConfig.js" as EControlConfig
 import QtQuick 2.15
 import QtQml 2.15
-import QtQuick.Window 2.15
 import QtQuick.Controls
+import QtQuick.Window 2.15
 
 FormControls.EInput {
     id: control
@@ -222,8 +222,10 @@ FormControls.EInput {
 
     onCleared: clearValue()
     onValueChanged: syncText()
-    onFormatChanged: syncText()
+    onIsRangeChanged: syncText()
     onValueFormatChanged: syncText()
+    onDisplayFormatChanged: syncText()
+    onCanonicalFormatChanged: syncText()
     onEnabledChanged: if (!enabled)
         close()
     onCalendarLocaleChanged: if (control)

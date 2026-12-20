@@ -442,6 +442,7 @@
     <file alias="EUI/controls/data/private/TableFooter.qml">qml/EUI/controls/data/private/TableFooter.qml</file>
     <file alias="EUI/controls/data/private/TableTools.qml">qml/EUI/controls/data/private/TableTools.qml</file>
     <file alias="EUI/controls/data/private/TreeRow.qml">qml/EUI/controls/data/private/TreeRow.qml</file>
+    <file alias="EUI/controls/data/private/LazyRequests.qml">qml/EUI/controls/data/private/LazyRequests.qml</file>
     <file alias="EUI/controls/effects/EAcrylic.qml">qml/EUI/controls/effects/EAcrylic.qml</file>
     <file alias="EUI/controls/effects/EClip.qml">qml/EUI/controls/effects/EClip.qml</file>
     <file alias="EUI/controls/effects/EParallaxView.qml">qml/EUI/controls/effects/EParallaxView.qml</file>

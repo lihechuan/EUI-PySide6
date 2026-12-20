@@ -520,6 +520,20 @@ ETable {
         self.assertIn("/*&nbsp;open", markup)
         self.assertIn("2/3", markup)
 
+    def test_highlighting_matches_qml_token_roles(self):
+        colors = {"plain": "#101010", "property": "#222222", "member": "#333333", "number": "#444444",
+                  "string": QColor("red"), "punctuation": "#555555"}
+        result = CodeTools().highlight('标题 : root . Text\r\nx: -2.5e-6 + 0xAF\r"open<&', colors)
+        self.assertTrue(result.startswith('<span style="color:#101010;">'))
+        self.assertIn('<span style="color:#222222;">标题</span>', result)
+        self.assertIn('<span style="color:#333333;">Text</span>', result)
+        self.assertIn('<span style="color:#555555;">:</span>', result)
+        for number in ("2.5e-6", "0xAF"):
+            self.assertIn(f'<span style="color:#444444;">{number}</span>', result)
+        self.assertIn('<span style="color:#ff0000;">&quot;open&lt;&amp;</span>', result)
+        self.assertEqual(result.count("<br/>"), 2)
+        self.assertEqual(CodeTools().highlight("a\t'b' / c", {"plain": "invalid"}), "a&nbsp;&nbsp;&nbsp;&nbsp;'b'&nbsp;/&nbsp;c")
+
     def test_runtime_reports_bundled_dependency(self):
         runtime = GalleryRuntime()
         self.assertTrue(runtime.installed)

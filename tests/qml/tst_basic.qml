@@ -10,6 +10,8 @@ TestCase {
         provider.size = EStyle.Small
         provider.disabled = false
         link.enabled = true
+        link.width = undefined
+        divider.contentSpacing = 20
         mouseMove(testCase, width - 1, height - 1)
     }
 
@@ -27,6 +29,18 @@ TestCase {
         compare(fullCol.width, 600)
     }
 
+    function test_dividerWithoutSpace() {
+        const label = findChild(divider, "dividerLabel")
+        verify(label.visible)
+        divider.contentSpacing = divider.width / 2
+        compare(label.visible, false)
+        divider.contentSpacing += 1
+        compare(label.visible, false)
+        divider.contentSpacing = 20
+        verify(label.visible)
+        compare(label.text, "Section")
+    }
+
     function test_linkFontAndDisabledState() {
         link.forceActiveFocus()
         verify(link.activeFocus)
@@ -37,6 +51,19 @@ TestCase {
         link.enabled = false
         verify(!link.enabled)
         compare(link.contentItem.font.underline, false)
+    }
+
+    function test_linkWithoutSpace() {
+        const natural = link.implicitWidth
+        link.width = link.leftPadding + link.rightPadding
+        compare(link.contentItem.visible, false)
+        link.width = 10
+        mouseMove(link, 5, link.height / 2)
+        tryCompare(link, "hovered", true)
+        compare(link.contentItem.visible, false)
+        compare(link.implicitWidth, natural)
+        link.width = natural
+        compare(link.contentItem.visible, true)
     }
 
     function test_splitterResizeConstraints() {
@@ -155,6 +182,13 @@ TestCase {
 
         y: 160
         text: "Link"
+    }
+    EDivider {
+        id: divider
+
+        y: 196
+        width: 120
+        text: "Section"
     }
     ESplitter {
         id: splitter

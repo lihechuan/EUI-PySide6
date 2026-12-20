@@ -10,12 +10,13 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ.setdefault("QT_QUICK_BACKEND", "software")
 
 import shiboken6
+from PIL import Image
 from PySide6.QtCore import QSizeF, Qt, QTimer
 from PySide6.QtGui import QColor, QGuiApplication, QImage, QPainter
 from PySide6.QtQuick import QQuickItem, QQuickPaintedItem, QQuickWindow
 from PySide6.QtTest import QSignalSpy
 
-from eui.component.EBackdropRenderer import BackdropRenderer, _blur
+from eui.component.EBackdropRenderer import BackdropRenderer, _blur, _box_rows
 
 
 class SolidItem(QQuickPaintedItem):
@@ -46,6 +47,18 @@ class BackdropTests(unittest.TestCase):
             with self.subTest(property=name, value=value):
                 setattr(renderer, name, value)
                 self.assertEqual(getattr(renderer, name), expected)
+
+    def test_box_rows_preserve_channel_boundaries(self):
+        rows = [(255, 0, y, 255 - y) for y in range(96)]
+        source = Image.new("RGBA", (1, len(rows)))
+        source.putdata(rows)
+        for radius in range(1, 33):
+            result = _box_rows(source, radius)
+            padded = [rows[0]] * radius + rows + [rows[-1]] * radius
+            for y in range(len(rows)):
+                window = padded[y:y + 2 * radius + 1]
+                expected = tuple(sum(channel) // len(window) for channel in zip(*window))
+                self.assertEqual(result.getpixel((0, y)), expected)
 
     def test_premultiplied_box_passes(self):
         source = QImage(7, 5, QImage.Format_ARGB32_Premultiplied)

@@ -120,9 +120,9 @@ Control {
                         text: segment.text
                         anchors.fill: parent
                         elide: Text.ElideRight
-                        visible: !customSlot.active
                         verticalAlignment: Text.AlignVCenter
                         horizontalAlignment: Text.AlignHCenter
+                        visible: width > 0 && !customSlot.active
                         color: EPaletteManager.StatePalette.computeTextColor(
                             EPaletteManager.createStateObject(this, EStyle.Color)
                                 .setDark(ETheme.dark)

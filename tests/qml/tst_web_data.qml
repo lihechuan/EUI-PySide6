@@ -31,6 +31,32 @@ TestCase {
         compare(tree.model[0].children[1].id, "a")
     }
 
+    function test_imageLazyAfterLoad() {
+        const image = make(literalImageComponent, { visible: false })
+        tryCompare(image, "status", Image.Ready)
+        image.lazy = true
+        compare(image.status, Image.Ready)
+        image.source = "qrc:/qt/qml/EUI/font/icons/APPLE_LIGHT.svg"
+        compare(image.status, Image.Null)
+        image.lazy = false
+        tryCompare(image, "status", Image.Ready)
+        image.lazy = true
+        compare(image.status, Image.Ready)
+    }
+
+    function test_imageLazyInitialProperties() {
+        const image = make(literalImageComponent, { lazy: true, visible: false })
+        compare(image.status, Image.Null)
+        wait(0)
+        compare(image.status, Image.Null)
+        image.loadNow()
+        tryCompare(image, "status", Image.Ready)
+        image.source = "qrc:/qt/qml/EUI/font/icons/APPLE_LIGHT.svg"
+        compare(image.status, Image.Null)
+        image.visible = true
+        tryCompare(image, "status", Image.Ready)
+    }
+
     function test_segmentedValidateEvent() {
         const field = make(segmentedFormComponent)
         const segment = findChild(field, "segmentedFormControl")
@@ -60,6 +86,23 @@ TestCase {
         verify(skeleton.displayedLoading)
         tryCompare(skeleton, "displayedLoading", false)
         compare(skeleton.implicitHeight, 44)
+    }
+
+    function test_segmentedWithoutSpace() {
+        const group = make(segmentedComponent, {
+            width: 61, block: true, currentIndex: 1, model: ["Daily", "Weekly", "Monthly"]
+        })
+        verify(waitForItemPolished(group.contentItem))
+        const button = group.contentItem.children[0]
+        const label = button.contentItem.children[0]
+        verify(button.availableWidth <= 0)
+        compare(label.visible, false)
+        compare(group.currentIndex, 1)
+        mouseClick(button, button.width / 2, button.height / 2)
+        compare(group.currentValue, "Daily")
+        group.width = 300
+        tryCompare(label, "visible", true)
+        compare(label.text, "Daily")
     }
 
     function test_statisticFormatterAndCountdownFinish() {
@@ -96,6 +139,24 @@ TestCase {
         tryVerify(function() {
             return findChild(descriptions, "customDescription") !== null
         })
+    }
+
+    function test_tourCardBlocksTarget() {
+        const target = make(tourTargetComponent, { width: width, height: height })
+        const tour = make(tourComponent, { targetAreaClickable: true, steps: [{ target: target }, {}] })
+        verify(tour.start())
+        tryCompare(tour, "opened", true)
+        verify(waitForRendering(tour.contentItem))
+        mouseClick(target, 35, 35)
+        compare(target.clicks, 1)
+        mouseClick(testCase, tour.cardPosition.x + 12, tour.cardPosition.y + 12)
+        compare(target.clicks, 1)
+        const next = findChild(tour, "tourNext")
+        mouseClick(next, next.width / 2, next.height / 2)
+        compare(tour.currentStep, 1)
+        mouseClick(target, 35, 35)
+        compare(target.clicks, 1)
+        tour.close()
     }
 
     function test_tourStepButtonProperties() {
@@ -286,6 +347,30 @@ TestCase {
         verify(timeline.height > 0)
     }
 
+    function test_tourReplaceScrollTarget() {
+        const fixture = make(tourScrollFixture)
+        const scroller = findChild(fixture, "tourScrollFlickable")
+        const tour = findChild(fixture, "tourScrollOptions")
+        const target = findChild(fixture, "tourScrollTarget")
+        const other = createTemporaryObject(tourTargetComponent, scroller.contentItem, { x: 20, y: 40 })
+        tour.scrollIntoViewOptions = {block: "start", inline: "start"}
+        verify(tour.start())
+        tryCompare(scroller, "contentY", 700)
+        tour.steps = [{target: other}]
+        tour.steps = [{target: other, title: "Updated"}]
+        tryCompare(scroller, "contentY", 40)
+        compare(scroller.contentX, 20)
+        tour.steps = [{target: target, scrollIntoViewOptions: false}]
+        verify(waitForRendering(tour.contentItem))
+        compare(scroller.contentY, 40)
+        tour.steps = [{target: other}]
+        verify(waitForRendering(tour.contentItem))
+        tour.steps = [{target: target}]
+        tour.close()
+        wait(0)
+        compare(scroller.contentY, 40)
+    }
+
     function test_treeCheckingStrictAndDisabled() {
         const tree = make(treeComponent)
         const check = findChild(tree, "treeCheck_root")
@@ -452,6 +537,44 @@ TestCase {
         compare(circle.normalizedValue, 0)
     }
 
+    function test_tourTargetClicks() {
+        const target = make(tourTargetComponent, { x: 80, y: 90 })
+        const other = make(tourTargetComponent, { x: 720, y: 80 })
+        const tour = make(tourComponent, { scrollIntoView: false, steps: [{ target: target }, { target: other }] })
+        verify(tour.start())
+        tryCompare(tour, "opened", true)
+        verify(waitForRendering(tour.contentItem))
+        mouseClick(target, 60, 22)
+        compare(target.clicks, 0)
+        tour.targetAreaClickable = true
+        mouseClick(target, 60, 22)
+        compare(target.clicks, 1)
+        mouseClick(other, 60, 22)
+        compare(other.clicks, 0)
+        tour.mask = false
+        target.x += 200
+        verify(waitForRendering(tour.contentItem))
+        mouseClick(target, 60, 22)
+        compare(target.clicks, 2)
+        verify(tour.next())
+        verify(waitForRendering(tour.contentItem))
+        mouseClick(other, 60, 22)
+        compare(other.clicks, 1)
+        mouseClick(target, 60, 22)
+        compare(target.clicks, 2)
+        tour.targetAreaClickable = false
+        mouseClick(other, 60, 22)
+        compare(other.clicks, 1)
+        tour.targetAreaClickable = true
+        tour.steps = [{}, { target: target }]
+        verify(waitForRendering(tour.contentItem))
+        target.x += 180
+        verify(waitForRendering(tour.contentItem))
+        mouseClick(target, 60, 22)
+        compare(target.clicks, 3)
+        tour.close()
+    }
+
     function test_remainingLayoutsAndStandaloneTypes() {
         const pagination = make(paginationComponent, { width: 900, layout: "total, ->, prev, pager, next" })
         const left = findChild(pagination, "paginationLeft")
@@ -558,6 +681,15 @@ TestCase {
             expandedKeys: ["root"]
             model: [{ id: "root", label: "Root", children: [{ id: "a", label: "Apple" }, { id: "b", label: "Banana" }] },
                 { id: "disabled", disabled: true, children: [{ id: "disabled-child" }] }]
+        }
+    }
+    Component {
+        id: literalImageComponent
+
+        EImage {
+            width: 120
+            height: 120
+            source: "qrc:/qt/qml/EUI/font/icons/APPLE_DARK.svg"
         }
     }
     Component {
@@ -711,6 +843,18 @@ TestCase {
         id: resultComponent
 
         EResult { }
+    }
+    Component {
+        id: tourTargetComponent
+
+        MouseArea {
+            property int clicks: 0
+
+            height: 44
+            width: 120
+
+            onClicked: ++clicks
+        }
     }
     Component {
         id: tourComponent

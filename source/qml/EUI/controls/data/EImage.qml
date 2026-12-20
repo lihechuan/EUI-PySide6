@@ -208,10 +208,21 @@ Control {
         }
     }
 
-    onLazyChanged: Qt.callLater(checkVisibility)
-    Component.onCompleted: Qt.callLater(checkVisibility)
+    onLazyChanged: {
+        if (lazy)
+            Qt.callLater(checkVisibility)
+        else
+            loadNow()
+    }
+    Component.onCompleted: {
+        internal.completed = true
+        if (lazy)
+            Qt.callLater(checkVisibility)
+        else
+            loadNow()
+    }
     onSourceChanged: {
-        internal.loadStarted = !lazy
+        internal.loadStarted = internal.completed && !lazy
         if (previewVisible)
             closePreview()
         Qt.callLater(checkVisibility)
@@ -222,6 +233,7 @@ Control {
 
         property int previewIndex: 0
         property real previewScale: 1
+        property bool completed: false
         property bool loadStarted: false
         property real previewRotation: 0
         property bool flippedVertical: false
@@ -444,10 +456,10 @@ Control {
             anchors.bottom: parent.bottom
             visible: control.showThumbnails
             orientation: ListView.Horizontal
-            currentIndex: count > 0 ? control.previewIndex : -1
             objectName: "imagePreviewThumbnails"
             width: Math.min(parent.width - 24, contentWidth)
             anchors.horizontalCenter: parent.horizontalCenter
+            currentIndex: count > 0 ? control.previewIndex : -1
             model: control.showThumbnails && previewPopup.visible ? control.previewSources : []
             delegate: Rectangle {
                 width: 72

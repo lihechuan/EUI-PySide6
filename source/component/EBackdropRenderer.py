@@ -3,7 +3,7 @@ from math import isfinite
 from sys import is_finalizing
 
 import shiboken6
-from PIL import Image, ImageMath
+from PIL import Image
 from PySide6.QtCore import QObject, Property, QRectF, QSize, QTimer, Qt, Signal, Slot
 from PySide6.QtGui import QBrush, QColor, QImage, QPainter, QPainterPath
 from PySide6.QtQuick import QQuickItem, QQuickWindow
@@ -27,43 +27,27 @@ def _noise_texture():
 
 
 def _box_rows(image, radius):
-    # Lay out the four premultiplied channels side by side and extend the end rows.
-    width, height = image.size
-    stride = width * 4
-    channels = Image.frombytes("L", (stride, height), image.tobytes())
-    padded = Image.new("L", (stride, height + 2 * radius))
-    padded.paste(channels, (0, radius))
-    for source_y, dest_y in ((0, 0), (height - 1, height + radius)):
-        edge = channels.crop((0, source_y, stride, source_y + 1))
-        padded.paste(edge.resize((stride, radius), Image.Resampling.NEAREST), (0, dest_y))
+    # Keep each channel in a 32-bit lane so one addition updates a whole scanline.
+    stride = image.width * 4
+    pixels = image.tobytes()
+    packed = bytearray(stride * 4)
+    rows = []
+    for offset in range(0, len(pixels), stride):
+        packed[::4] = pixels[offset:offset + stride]
+        rows.append(int.from_bytes(packed, "little"))
+    rows = [rows[0]] * radius + rows + [rows[-1]] * radius
 
-    # Build sums of adjacent rows by doubling the span. Integer division at each
-    # pass matches EImageEffects; Pillow's BoxBlur rounds the average instead.
-    rows = padded.convert("I")
-    sums = rows
-    span = 1
+    # EImageEffects truncates after each pass. For at most 65 samples the
+    # rounded-up reciprocal adds less than 1/65, preserving every integer quotient.
     count = 2 * radius + 1
-    for bit in bin(count)[3:]:
-        sums = _add_rows(sums, sums, span)
-        span *= 2
-        if bit == "1":
-            sums = _add_rows(sums, rows, span)
-            span += 1
-    if hasattr(ImageMath, "lambda_eval"):
-        average = ImageMath.lambda_eval(lambda args: args["sums"] / count, sums=sums)
-    else:
-        average = ImageMath.eval("sums / count", sums=sums, count=count)
-    return Image.frombytes("RGBA", image.size, average.convert("L").tobytes())
-
-
-def _add_rows(first, second, offset):
-    width = first.width
-    height = second.height - offset
-    a = first.crop((0, 0, width, height))
-    b = second.crop((0, offset, width, offset + height))
-    if hasattr(ImageMath, "lambda_eval"):
-        return ImageMath.lambda_eval(lambda args: args["a"] + args["b"], a=a, b=b)
-    return ImageMath.eval("a + b", a=a, b=b)
+    reciprocal = ((1 << 24) + count - 1) // count
+    total = sum(rows[:count])
+    result = bytearray()
+    for y in range(image.height):
+        if y:
+            total += rows[y + count - 1] - rows[y - 1]
+        result.extend((total * reciprocal).to_bytes(len(packed), "little")[3::4])
+    return Image.frombytes("RGBA", image.size, bytes(result))
 
 
 def _blur(image, radius):

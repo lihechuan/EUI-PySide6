@@ -38,6 +38,21 @@ TestCase {
         table.visible = false
     }
 
+    function test_paginationPreset() {
+        const pager = createTemporaryObject(presetPagination, testCase)
+        compare(pager.pageCount, 18)
+        compare(pager.currentPage, 3)
+        const last = createTemporaryObject(presetPagination, testCase, {currentPage: 99})
+        compare(last.currentPage, 18)
+        pager.currentPage = Qt.binding(function() { return last.currentPage })
+        verify(last.previous())
+        compare(pager.currentPage, 17)
+        pager.total = 21
+        compare(pager.currentPage, 2)
+        pager.currentPage = 0
+        compare(pager.currentPage, 1)
+    }
+
     function init() {
         testCase.visible = true
         table.visible = false
@@ -337,6 +352,15 @@ TestCase {
                 "label": "Child"
             }]
         }]
+    }
+    Component {
+        id: presetPagination
+
+        EPagination {
+            total: 360
+            pageSize: 20
+            currentPage: 3
+        }
     }
     EPagination {
         id: pagination

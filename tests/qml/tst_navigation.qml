@@ -101,6 +101,21 @@ TestCase {
         scroll.contentY = 0
     }
 
+    function test_affixTeleport() {
+        const view = createTemporaryObject(affixFixture, testCase)
+        tryCompare(view.bar, "y", 80)
+        view.bar.teleported = true
+        view.contentY = 90
+        verify(view.bar.fixed)
+        compare(view.label.mapToItem(view, 0, 0).x, 40)
+        view.contentX = 25
+        compare(view.label.mapToItem(view, 0, 0).x, 15)
+        view.bar.x = 70
+        compare(view.label.mapToItem(view, 0, 0).x, 45)
+        view.bar.target = null
+        verify(!view.bar.fixed)
+    }
+
     function test_notificationsReopenAfterClear() {
         notificationClosedCount = 0
         notification.open({ key: "before-clear", title: "First", message: "Done", duration: 0 })
@@ -131,6 +146,24 @@ TestCase {
         drawer.close()
         tryCompare(drawer, "visible", false)
         drawer.closeOnEscape = true
+    }
+
+    function test_affixLayout() {
+        const view = createTemporaryObject(affixFixture, testCase)
+        tryCompare(view.bar, "y", 80)
+        compare(view.bar.targetPosition.y, 80)
+        verify(!view.bar.fixed)
+        view.contentY = 90
+        verify(view.bar.fixed)
+        compare(view.label.mapToItem(view, 0, 0).y, 12)
+        view.gap.height = 120
+        tryCompare(view.bar, "y", 140)
+        verify(!view.bar.fixed)
+        compare(view.label.mapToItem(view, 0, 0).y, 50)
+        view.contentY = 0
+        view.bar.position = EPlacement.Bottom
+        verify(view.bar.fixed)
+        compare(view.label.mapToItem(view, 0, 0).y, 118)
     }
 
     function test_tabsSelectionAndRemoval() {
@@ -417,6 +450,48 @@ TestCase {
 
         target: popconfirm
         signalName: "confirmed"
+    }
+    Component {
+        id: affixFixture
+
+        Flickable {
+            id: view
+
+            property alias bar: bar
+            property alias gap: gap
+            property alias label: label
+
+            width: 200
+            height: 160
+            contentWidth: 400
+            contentHeight: 480
+
+            Column {
+                spacing: 20
+
+                Item {
+                    id: gap
+
+                    width: 1
+                    height: 60
+                }
+                EAffix {
+                    id: bar
+
+                    x: 40
+                    offset: 12
+                    target: view
+                    appendTo: view
+
+                    Item {
+                        id: label
+
+                        width: 60
+                        height: 30
+                    }
+                }
+            }
+        }
     }
     Component {
         id: anchorStyleTitleComponent

@@ -202,7 +202,7 @@ EApplicationWindow {
                     }
                     EText {
                         color: GalleryStyle.muted
-                        text: ELocale.texts.QtQuickComponents
+                        text: ELocale.texts.EUIComponentLibrary
                         font.pixelSize: GalleryStyle.captionSize
                     }
                 }
@@ -288,6 +288,9 @@ EApplicationWindow {
                     height: Math.max(0, sidebarColumn.height - overviewButton.height
                         - (searchInput.visible ? searchInput.height + sidebarColumn.spacing : 0)
                         - sidebarColumn.spacing)
+
+                    onHeightChanged: Qt.callLater(window.syncNavigationEntry)
+                    onContentHeightChanged: Qt.callLater(window.syncNavigationEntry)
 
                     Column {
                         id: navigationColumn
@@ -413,35 +416,47 @@ EApplicationWindow {
                                                         - (demoBadge.visible ? demoBadge.width + 8 : 0)
                                                         - (newBadge.visible ? newBadge.width + 8 : 0))
                                                 }
-                                                ETag {
+                                                Loader {
                                                     id: newBadge
 
-                                                    leftPadding: 6
-                                                    rightPadding: 6
-                                                    size: EStyle.Small
-                                                    styleType: EStyle.Success
-                                                    anchors.right: parent.right
-                                                    objectName: "galleryNavNewBadge"
-                                                    visible: entryButton.entry.isNew
-                                                    text: window.navigationTexts.ComponentNew
-                                                    anchors.verticalCenter: parent.verticalCenter
+                                                    readonly property int size: EStyle.Small
+                                                    readonly property string text: window.navigationTexts.ComponentNew
 
-                                                    onClicked: window.showComponent(entryButton.entry)
+                                                    visible: active
+                                                    anchors.right: parent.right
+                                                    active: entryButton.entry.isNew
+                                                    objectName: "galleryNavNewBadge"
+                                                    anchors.verticalCenter: parent.verticalCenter
+                                                    sourceComponent: ETag {
+                                                        leftPadding: 6
+                                                        rightPadding: 6
+                                                        size: newBadge.size
+                                                        text: newBadge.text
+                                                        styleType: EStyle.Success
+
+                                                        onClicked: window.showComponent(entryButton.entry)
+                                                    }
                                                 }
-                                                ETag {
+                                                Loader {
                                                     id: demoBadge
 
-                                                    leftPadding: 6
-                                                    rightPadding: 6
-                                                    size: EStyle.Small
-                                                    styleType: EStyle.Warning
+                                                    readonly property int size: EStyle.Small
+                                                    readonly property string text: window.navigationTexts.GalleryDemoLabel
+
+                                                    visible: active
                                                     anchors.right: parent.right
-                                                    visible: entryButton.entry.demo
+                                                    active: entryButton.entry.demo
                                                     objectName: "galleryNavDemoBadge"
                                                     anchors.verticalCenter: parent.verticalCenter
-                                                    text: window.navigationTexts.GalleryDemoLabel
+                                                    sourceComponent: ETag {
+                                                        leftPadding: 6
+                                                        rightPadding: 6
+                                                        size: demoBadge.size
+                                                        text: demoBadge.text
+                                                        styleType: EStyle.Warning
 
-                                                    onClicked: window.showComponent(entryButton.entry)
+                                                        onClicked: window.showComponent(entryButton.entry)
+                                                    }
                                                 }
                                             }
 
@@ -523,13 +538,14 @@ EApplicationWindow {
 
                         EText {
                             color: GalleryStyle.text
-                            text: "Qt Quick \u00b7 QML"
+                            text: "Qt \u00b7 Desktop"
                             font.pixelSize: GalleryStyle.bodySize
+                            Accessible.description: "Qt Quick \u00b7 PySide6"
                         }
                         EText {
                             color: GalleryStyle.muted
                             objectName: "galleryVersion"
-                            text: "EUI PySide6 " + galleryVersion
+                            text: "EUI " + galleryVersion
                             font.pixelSize: GalleryStyle.captionSize
                         }
                     }

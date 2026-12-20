@@ -162,10 +162,11 @@ TestCase {
             browser.width = layout.width
             tryCompare(grid, "columnCount", layout.columns)
             verify(waitForItemPolished(grid))
-            const tiles = tilesIn(browser)
-            verify(tiles.length > 0 && tiles.length < 100)
-            for (const tile of tiles)
-                tryCompare(tile, "height", 88)
+            tryVerify(function() {
+                const tiles = tilesIn(browser)
+                return tiles.length >= layout.columns * 4 && tiles.length < 100
+                    && tiles.every(tile => tile.height === 88)
+            })
         }
     }
 

@@ -1,6 +1,4 @@
-1. Keep settings and services independent across QML engines and preserve the host application's font.
-2. Preserve tree row identity when editing and selecting rows, skip chart sheets during XLSX imports and retain line breaks in exported cells.
-3. Keep switch and transfer bindings intact during asynchronous changes and prevent duplicate submissions from editable time selectors.
-4. Support upload cancellation, retries and file replacement without losing queued files, and protect existing images when a download fails.
-5. Fix floating menu hover, message and notification placement, and delayed overlays when their windows close.
-6. Improve chart recovery and background blur cleanup, and keep Gallery examples and API details in sync when switching languages.
+1. Ignore stale table and tree loads, allow retries and preserve the latest tree selection.
+2. Fix initial pagination, range and opacity values and keep tours aligned with their current targets.
+3. Correct QR code module placement and update masonry layouts after resizing or replacing content.
+4. Fix color channel mixing in background blur and improve Gallery source highlighting and bilingual layouts.

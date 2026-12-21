@@ -6,7 +6,7 @@ EUI-PySide6 是使用 PySide6 的 Python Qt Quick / QML 桌面应用组件库，
 
 ## 界面预览
 
-![EUI Gallery 交互演示：编辑表格、切换明暗主题并查看 QML 源码](screenshots/1.3.2/gallery-demo-zh.gif)
+![EUI Gallery 交互演示：编辑表格、切换明暗主题并查看 QML 源码](screenshots/1.4.1/gallery-demo-zh.gif)
 
 编辑表格、切换明暗主题，再展开示例的 QML 源码。演示和截图沿用原 EUI Gallery，用于展示两者共用的 QML 界面。更多组件见[全部截图](screenshots/README.md)。
 
@@ -14,15 +14,15 @@ EUI-PySide6 是使用 PySide6 的 Python Qt Quick / QML 桌面应用组件库，
 
 从 [GitHub Releases](https://github.com/lihechuan/EUI-PySide6/releases) 下载匹配系统和架构的安装包或免安装包。安装后启动 Gallery；免安装包需完整解压，保留其中的运行库和子目录。打包后的应用自带 Python 和 Qt，无需另行安装 Python 或 Qt SDK。
 
-[v1.4.0](https://github.com/lihechuan/EUI-PySide6/releases/tag/v1.4.0) 直接下载：
+[v1.4.1](https://github.com/lihechuan/EUI-PySide6/releases/tag/v1.4.1) 直接下载：
 
 | 系统 | 架构 | 安装包 | 免安装包 |
 | --- | --- | --- | --- |
-| Windows | x64 | [EXE](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.0/EUI-PySide6-Gallery-1.4.0-windows-x64-setup.exe) | [ZIP](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.0/EUI-PySide6-Gallery-1.4.0-windows-x64-portable.zip) |
-| macOS | Apple Silicon（arm64） | [DMG](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.0/EUI-PySide6-Gallery-1.4.0-macos-arm64.dmg) | [ZIP](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.0/EUI-PySide6-Gallery-1.4.0-macos-arm64-portable.zip) |
-| macOS | Intel（x64） | [DMG](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.0/EUI-PySide6-Gallery-1.4.0-macos-x64.dmg) | [ZIP](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.0/EUI-PySide6-Gallery-1.4.0-macos-x64-portable.zip) |
+| Windows | x64 | [EXE](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.1/EUI-PySide6-Gallery-1.4.1-windows-x64-setup.exe) | [ZIP](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.1/EUI-PySide6-Gallery-1.4.1-windows-x64-portable.zip) |
+| macOS | Apple Silicon（arm64） | [DMG](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.1/EUI-PySide6-Gallery-1.4.1-macos-arm64.dmg) | [ZIP](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.1/EUI-PySide6-Gallery-1.4.1-macos-arm64-portable.zip) |
+| macOS | Intel（x64） | [DMG](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.1/EUI-PySide6-Gallery-1.4.1-macos-x64.dmg) | [ZIP](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.1/EUI-PySide6-Gallery-1.4.1-macos-x64-portable.zip) |
 
-开发自己的应用可下载 [Python wheel](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.0/eui_pyside6-1.4.0-py3-none-any.whl)。下载后可对照 [SHA256SUMS.txt](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.0/SHA256SUMS.txt) 校验文件。本版本未提供 Windows x86 或 Linux 桌面安装包。
+开发自己的应用可下载 [Python wheel](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.1/eui_pyside6-1.4.1-py3-none-any.whl)。下载后可对照 [SHA256SUMS.txt](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.1/SHA256SUMS.txt) 校验文件。本版本未提供 Windows x86 或 Linux 桌面安装包。
 
 搜索组件并操作示例，点击“显示源代码”或“复制源码”。示例下方的 API 说明组件的属性、方法和信号，可通过语言和主题控件切换显示效果。
 
@@ -78,25 +78,25 @@ EApplicationWindow {
 
 ## 更多组件
 
-![支持任务分列、筛选和卡片拖动的任务看板](screenshots/1.3.2/task-board-zh.png)
+![支持任务分列、筛选和卡片拖动的任务看板](screenshots/1.4.1/task-board-zh.png)
 
-![使用本地图片资源的图片对比](screenshots/1.3.2/compare-zh.png)
+![使用本地图片资源的图片对比](screenshots/1.4.1/compare-zh.png)
 
-![Apache ECharts 柱线双轴组合图](screenshots/1.3.2/echarts-mixed-zh.png)
+![Apache ECharts 柱线双轴组合图](screenshots/1.4.1/echarts-mixed-zh.png)
 
-![暗色主题下的 Apache ECharts 桑基图](screenshots/1.3.2/echarts-sankey-dark-zh.png)
+![暗色主题下的 Apache ECharts 桑基图](screenshots/1.4.1/echarts-sankey-dark-zh.png)
 
-![Apache ECharts 旭日图展示层级数据](screenshots/1.3.2/echarts-sunburst-zh.png)
+![Apache ECharts 旭日图展示层级数据](screenshots/1.4.1/echarts-sunburst-zh.png)
 
-![包含头像、单元格编辑、排序和分页的业务表格](screenshots/1.3.2/table-zh.png)
+![包含头像、单元格编辑、排序和分页的业务表格](screenshots/1.4.1/table-zh.png)
 
-![Qt Quick 3D 渲染的 Littlest Tokyo 三维展示场景](screenshots/1.3.2/quick3d-zh.png)
+![Qt Quick 3D 渲染的 Littlest Tokyo 三维展示场景](screenshots/1.4.1/quick3d-zh.png)
 
 三维场景是视觉演示，支持旋转、缩放与播放控制，并非 EUI 组件。
 
-![命令搜索与选择](screenshots/1.3.2/command-palette-zh.png)
+![命令搜索与选择](screenshots/1.4.1/command-palette-zh.png)
 
-![步骤向导](screenshots/1.3.2/wizard-zh.png)
+![步骤向导](screenshots/1.4.1/wizard-zh.png)
 
 更多图表类型、表单、源码预览及其他组件见[全部截图](screenshots/README.md)。
 

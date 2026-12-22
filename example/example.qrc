@@ -40,6 +40,7 @@
     <file alias="qml/component/FeedbackExamples.qml">qml/component/FeedbackExamples.qml</file>
     <file alias="qml/component/FormExamples.qml">qml/component/FormExamples.qml</file>
     <file alias="qml/component/GalleryStyle.qml">qml/component/GalleryStyle.qml</file>
+    <file alias="qml/component/GalleryText.qml">qml/component/GalleryText.qml</file>
     <file alias="qml/component/IconGallery.qml">qml/component/IconGallery.qml</file>
     <file alias="qml/component/LayoutExamples.qml">qml/component/LayoutExamples.qml</file>
     <file alias="qml/component/MediaExamples.qml">qml/component/MediaExamples.qml</file>

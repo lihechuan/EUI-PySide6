@@ -1242,15 +1242,6 @@
                     "text": "涟漪"
                 },
                 {
-                    "demo": true,
-                    "index": "TokyoScene",
-                    "introducedIn": "",
-                    "isNew": false,
-                    "label": "3D 动画",
-                    "source": "Quick3DExamples.qml",
-                    "text": "3D 动画"
-                },
-                {
                     "demo": false,
                     "index": "EParallaxView",
                     "introducedIn": "",
@@ -1267,6 +1258,15 @@
                     "label": "滚动动画",
                     "source": "PrimeVueExamples.qml",
                     "text": "滚动动画"
+                },
+                {
+                    "demo": true,
+                    "index": "TokyoScene",
+                    "introducedIn": "",
+                    "isNew": false,
+                    "label": "3D 动画",
+                    "source": "Quick3DExamples.qml",
+                    "text": "3D 动画"
                 }
             ],
             "index": "visual",

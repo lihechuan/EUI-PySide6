@@ -10,7 +10,7 @@ EUI-PySide6 is a Qt Quick / QML component library for Python desktop application
 
 ![EUI Gallery interaction demo: edit a table, switch themes, and explore QML source](docs/screenshots/1.4.1/gallery-demo-en.gif)
 
-Edit a table, switch between light and dark themes, and open the example's QML source. The demo and screenshots come from the original EUI Gallery and illustrate the shared QML interface. See [all screenshots](docs/screenshots/README.md) for more components.
+Edit a table, switch between light and dark themes, and open the example's QML source. The demo and screenshots were captured in the PySide6 Gallery. See [all screenshots](docs/screenshots/README.md) for more components.
 
 ## Try the Gallery
 

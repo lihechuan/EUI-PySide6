@@ -18,6 +18,8 @@ def install_gallery(engine, services):
     font = QGuiApplication.font()
     font.setPixelSize(14)
     font.setWeight(QFont.Normal)
+    if QGuiApplication.platformName() == "windows":
+        font.setHintingPreference(QFont.PreferNoHinting)
     QGuiApplication.setFont(font)
     data = GalleryData(services["ELocale"], engine)
     gallery = dict(

@@ -29,6 +29,10 @@ def main():
     if sys.platform == "win32":
         import ctypes
 
+        # Match Qt 5's synthesized DemiBold when the font has no semibold face.
+        if os.environ.get("QT_QPA_PLATFORM", "") in ("", "windows"):
+            os.environ["QT_QPA_PLATFORM"] = "windows:fontengine=gdi"
+
         set_app_id = ctypes.OleDLL("shell32").SetCurrentProcessExplicitAppUserModelID
         set_app_id.argtypes = [ctypes.c_wchar_p]
         set_app_id("EUI.PySide6.Gallery")

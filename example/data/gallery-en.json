@@ -1242,15 +1242,6 @@
                     "text": "Ripple"
                 },
                 {
-                    "demo": true,
-                    "index": "TokyoScene",
-                    "introducedIn": "",
-                    "isNew": false,
-                    "label": "3D animation",
-                    "source": "Quick3DExamples.qml",
-                    "text": "3D animation"
-                },
-                {
                     "demo": false,
                     "index": "EParallaxView",
                     "introducedIn": "",
@@ -1267,6 +1258,15 @@
                     "label": "Animate on scroll",
                     "source": "PrimeVueExamples.qml",
                     "text": "Animate on scroll"
+                },
+                {
+                    "demo": true,
+                    "index": "TokyoScene",
+                    "introducedIn": "",
+                    "isNew": false,
+                    "label": "3D animation",
+                    "source": "Quick3DExamples.qml",
+                    "text": "3D animation"
                 }
             ],
             "index": "visual",

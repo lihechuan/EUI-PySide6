@@ -10,7 +10,7 @@ EUI-PySide6 是使用 PySide6 的 Python Qt Quick / QML 桌面应用组件库，
 
 ![EUI Gallery 交互演示：编辑表格、切换明暗主题并查看 QML 源码](screenshots/1.4.1/gallery-demo-zh.gif)
 
-编辑表格、切换明暗主题，再展开示例的 QML 源码。演示和截图沿用原 EUI Gallery，用于展示两者共用的 QML 界面。更多组件见[全部截图](screenshots/README.md)。
+编辑表格、切换明暗主题，再展开示例的 QML 源码。演示和截图均来自 PySide6 Gallery。更多组件见[全部截图](screenshots/README.md)。
 
 ## 体验 Gallery
 

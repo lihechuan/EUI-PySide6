@@ -7,11 +7,11 @@ import QtQuick.Controls
 Control {
     id: control
 
-    property alias muted: audioOutput.muted
+    property bool autoPlay: false
     property bool controlsVisible: true
     property alias source: player.source
+    property alias muted: audioOutput.muted
     property alias volume: audioOutput.volume
-    property bool autoPlay: false
 
     readonly property int duration: player.duration
     readonly property int position: player.position
@@ -48,13 +48,13 @@ Control {
     MediaPlayer {
         id: player
 
+        videoOutput: videoOutput
         audioOutput: AudioOutput {
             id: audioOutput
         }
-        videoOutput: videoOutput
 
-        onErrorOccurred: control.failed(errorString)
         onSourceChanged: if (control.autoPlay) play()
+        onErrorOccurred: control.failed(player.errorString)
     }
     ERectangle {
         height: 48
@@ -96,8 +96,8 @@ Control {
             }
             ETextButton {
                 text: ""
-                iconSource: audioOutput.muted ? EIcons.VOLUME_XMARK : EIcons.VOLUME_FILL
                 accessibleName: EControlConfig.textFor(control, "Mute", ELocale.texts)
+                iconSource: audioOutput.muted ? EIcons.VOLUME_XMARK : EIcons.VOLUME_FILL
 
                 onClicked: audioOutput.muted = !audioOutput.muted
             }

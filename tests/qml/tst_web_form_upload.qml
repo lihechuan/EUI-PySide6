@@ -185,24 +185,6 @@ TestCase {
         compare(item.lastError, "")
     }
 
-    function test_cancelPendingDialogs() {
-        const upload = createTemporaryObject(uploadComponent, testCase)
-        const picker = createTemporaryObject(pickerComponent, testCase, {value: "original"})
-        upload.open()
-        upload.enabled = false
-        upload.enabled = true
-        verify(picker.open())
-        picker.close()
-        verify(picker.open())
-        picker.mode = "folder"
-        wait(60)
-        compare(picker.dialog, null)
-        verify(!picker.popupVisible)
-        compare(picker.value, "original")
-        verify(!findChild(upload, "uploadFileDialog").visible)
-        compare(upload.fileList.length, 0)
-    }
-
     function test_readonlyMentionAndAutocompleteEnterGuard() {
         const mention = createTemporaryObject(mentionComponent, testCase, {readOnly: true, text: "@Alice "})
         mention.cursorPosition = 6
@@ -318,6 +300,25 @@ TestCase {
         requests[0].onSuccess("ok")
         compare(item.fileList[0].status, "ready")
         compare(item.fileList[1].status, "success")
+    }
+
+    function test_cancelPendingDialogs() {
+        const upload = createTemporaryObject(uploadComponent, testCase)
+        const picker = createTemporaryObject(pickerComponent, testCase, {value: "original"})
+        upload.open()
+        upload.enabled = false
+        upload.enabled = true
+        verify(picker.open())
+        picker.close()
+        verify(picker.open())
+        picker.mode = "folder"
+        tryCompare(picker, "dialog", null)
+        verify(!picker.popupVisible)
+        compare(picker.value, "original")
+        const dialog = findChild(upload, "uploadFileDialog")
+        verify(dialog !== null)
+        tryVerify(function() { return !dialog.guard.running && !dialog.visible })
+        compare(upload.fileList.length, 0)
     }
 
     function test_replaceActiveUrl() {

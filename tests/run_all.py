@@ -80,7 +80,7 @@ def main():
         paths = [path for path in paths if path.stem in failed]
     (ROOT / "test-results").mkdir(exist_ok=True)
     results = []
-    performance_paths = [path for path in paths if path.stem == "tst_gallery_runtime"]
+    performance_paths = [path for path in paths if path.stem in ("tst_gallery_runtime", "tst_table_snapshot")]
     paths = [path for path in paths if path not in performance_paths]
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
         for future in concurrent.futures.as_completed([pool.submit(run, path) for path in paths]):

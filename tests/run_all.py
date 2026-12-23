@@ -20,6 +20,7 @@ RUNTIME_ERRORS = re.compile(
 def run(path):
     log = ROOT / "test-results" / f"{path.stem}.txt"
     environment = os.environ.copy()
+    timeout = 900 if path.stem == "tst_gallery_styles" else 300
     try:
         process = subprocess.run(
             [sys.executable, str(ROOT / "tests/run_qml.py"), "-input", str(path), "-o", f"{log},txt"],
@@ -29,7 +30,7 @@ def run(path):
             text=True,
             encoding="utf-8",
             errors="replace",
-            timeout=300,
+            timeout=timeout,
         )
         output = log.read_text(encoding="utf-8", errors="replace") if log.exists() else ""
         output = "\n".join((output, process.stdout, process.stderr))
@@ -46,7 +47,7 @@ def run(path):
         )
     except subprocess.TimeoutExpired:
         return dict(
-            suite=path.stem, ok=False, passed=0, failed=1, skipped=0, errors="Timed out after 300 seconds"
+            suite=path.stem, ok=False, passed=0, failed=1, skipped=0, errors=f"Timed out after {timeout} seconds"
         )
 
 

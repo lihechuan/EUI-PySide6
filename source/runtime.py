@@ -5,16 +5,20 @@ from pathlib import Path
 
 from PySide6.QtCore import QLibraryInfo, QResource, QUrl
 from PySide6.QtGui import QFontDatabase, QGuiApplication
-from PySide6.QtQml import QQmlEngine, qmlRegisterModule, qmlRegisterType, qmlRegisterUncreatableType
+from PySide6.QtQml import (QQmlEngine, qmlRegisterModule, qmlRegisterSingletonType, qmlRegisterType,
+                           qmlRegisterUncreatableType)
 
 from . import enum as enums
 from .utils.EAnimation import Animation
 from .utils.EDataUtils import DataUtils
 from .utils.ECodeTools import CodeTools
+from .utils.EDocumentIO import DocumentIO
+from .utils.EFileBrowser import FileBrowser
 from .utils.EFilePickerUtils import PickerFileUtils
 from .utils.ETableIO import TableIO
 from .utils.ETextDocument import TextDocument
 from .utils.EImageIO import ImageIO
+from .utils.EPdfPages import PdfPages
 from .utils.RandomUtils import RandomUtils
 from .layout.ELayout import Layout
 from .component.EWindowActions import WindowActions
@@ -61,8 +65,11 @@ def register_types():
         qmlRegisterType(cls, "EUI", 1, 0, name)
     for cls, name in (
         (CodeTools, "CodeTools"),
+        (DocumentIO, "DocumentIO"),
+        (FileBrowser, "FileBrowser"),
         (PickerFileUtils, "PickerFileUtils"),
         (ImageIO, "ImageIO"),
+        (PdfPages, "PdfPages"),
         (TextDocument, "TextDocument"),
         (FileUploader, "FileUploader"),
         (ShadowRenderer, "ShadowRenderer"),
@@ -85,6 +92,8 @@ def register_types():
         qmlRegisterType(QUrl("qrc:/qt/qml/EUI/" + path), "EUI.Private", 1, 0, name)
     for name in definitions["enums"]:
         qmlRegisterUncreatableType(getattr(enums, name), "EUI", 1, 0, name, "Enums only")
+    qmlRegisterSingletonType(QUrl("qrc:/qt/qml/EUI/controls/private/RelativeClock.qml"),
+                             "EUI.Private", 1, 0, "RelativeClock")
     qmlRegisterModule("EUI.Private", 1, 0)
     qmlRegisterModule("EUI", 1, 0)
     _registered = True

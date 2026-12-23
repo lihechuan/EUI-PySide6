@@ -1,5 +1,6 @@
 import EUI 1.0
 import EUI.Private 1.0
+import "../private" as PrivateControls
 import "../config/EControlConfig.js" as EControlConfig
 import QtQuick 2.15
 import QtQml 2.15
@@ -28,7 +29,7 @@ EInput {
 
     function close() {
         if (dialog)
-            dialog.close()
+            dialog.guard.close()
     }
 
     function clear() {
@@ -37,10 +38,11 @@ EInput {
     }
 
     function resetDialog() {
-        if (dialog) {
-            dialog.close()
-            dialog.destroy()
-            internal.dialog = null
+        const previous = dialog
+        if (previous) {
+            previous.guard.dispose()
+            if (dialog === previous && !previous.visible)
+                internal.dialog = null
         }
     }
 
@@ -52,12 +54,12 @@ EInput {
             selectionRejected(internal.lastError)
             return false
         }
-        if (!dialog)
+        if (!dialog || dialog.guard.retired)
             internal.dialog = (mode === "folder" ? folderDialogComponent : fileDialogComponent).createObject(control)
         if (!dialog)
             return false
         internal.lastError = ""
-        dialog.open()
+        dialog.guard.open()
         return true
     }
 
@@ -101,6 +103,8 @@ EInput {
     onMultipleChanged: resetDialog()
     onEnabledChanged: if (!enabled)
         close()
+    Component.onDestruction: if (dialog)
+        dialog.guard.dispose()
 
     PickerFileUtils { id: pickerFiles }
     QtObject {
@@ -113,25 +117,41 @@ EInput {
         id: fileDialogComponent
 
         FileDialog {
+            id: fileDialog
+
+            readonly property PrivateControls.FileDialogGuard guard: PrivateControls.FileDialogGuard {
+                dialog: fileDialog
+            }
+
             title: control.dialogTitle
             currentFolder: control.folder
             nameFilters: control.nameFilters
             fileMode: control.mode === "save" ? FileDialog.SaveFile
                 : control.multiple ? FileDialog.OpenFiles : FileDialog.OpenFile
 
-            onRejected: control.rejected()
-            onAccepted: control.acceptSelection(selectedFiles)
+            onRejected: if (!guard.retired)
+                control.rejected()
+            onAccepted: if (!guard.retired && !guard.closing)
+                control.acceptSelection(selectedFiles)
         }
     }
     Component {
         id: folderDialogComponent
 
         FolderDialog {
+            id: folderDialog
+
+            readonly property PrivateControls.FileDialogGuard guard: PrivateControls.FileDialogGuard {
+                dialog: folderDialog
+            }
+
             title: control.dialogTitle
             currentFolder: control.folder
 
-            onRejected: control.rejected()
-            onAccepted: control.acceptSelection([selectedFolder])
+            onRejected: if (!guard.retired)
+                control.rejected()
+            onAccepted: if (!guard.retired && !guard.closing)
+                control.acceptSelection([selectedFolder])
         }
     }
 }

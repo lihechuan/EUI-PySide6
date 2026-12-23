@@ -1,5 +1,6 @@
 import EUI 1.0
 import EUI.Private 1.0
+import "../private" as PrivateControls
 import "../config/EControlConfig.js" as EControlConfig
 import QtQuick 2.15
 import QtQml 2.15
@@ -108,7 +109,7 @@ Control {
             internal.fileDialog = dialog.createObject(control)
         }
         if (internal.fileDialog)
-            internal.fileDialog.open()
+            internal.fileDialog.guard.open()
     }
 
     function fileIndex(file) {
@@ -553,11 +554,12 @@ Control {
     onRejected: function(message) {
         lastError = message
     }
+    Component.onDestruction: if (internal.fileDialog)
+        internal.fileDialog.guard.dispose()
     onEnabledChanged: if (!enabled && internal.fileDialog)
-        internal.fileDialog.close()
+        internal.fileDialog.guard.close()
     onDirectoryChanged: if (internal.fileDialog) {
-        internal.fileDialog.close()
-        internal.fileDialog.destroy()
+        internal.fileDialog.guard.dispose()
         internal.fileDialog = null
     }
     onFileListChanged: {
@@ -664,22 +666,36 @@ Control {
         id: fileDialogComponent
 
         FileDialog {
+            id: fileDialog
+
+            readonly property PrivateControls.FileDialogGuard guard: PrivateControls.FileDialogGuard {
+                dialog: fileDialog
+            }
+
             objectName: "uploadFileDialog"
             nameFilters: control.nameFilters
             title: EControlConfig.textFor(control, "SelectFiles", ELocale.texts)
             fileMode: control.multiple ? FileDialog.OpenFiles : FileDialog.OpenFile
 
-            onAccepted: control.addFiles(selectedFiles)
+            onAccepted: if (!guard.retired && !guard.closing)
+                control.addFiles(selectedFiles)
         }
     }
     Component {
         id: folderDialogComponent
 
         FolderDialog {
+            id: folderDialog
+
+            readonly property PrivateControls.FileDialogGuard guard: PrivateControls.FileDialogGuard {
+                dialog: folderDialog
+            }
+
             objectName: "uploadFileDialog"
             title: EControlConfig.textFor(control, "SelectFiles", ELocale.texts)
 
-            onAccepted: control.addDirectories([selectedFolder])
+            onAccepted: if (!guard.retired && !guard.closing)
+                control.addDirectories([selectedFolder])
         }
     }
     Component {

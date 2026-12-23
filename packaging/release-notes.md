@@ -1,4 +1,5 @@
-1. Ignore stale table and tree loads, allow retries and preserve the latest tree selection.
-2. Fix initial pagination, range and opacity values and keep tours aligned with their current targets.
-3. Correct QR code module placement and update masonry layouts after resizing or replacing content.
-4. Fix color channel mixing in background blur and improve Gallery source highlighting and bilingual layouts.
+1. Add 52 components for dynamic forms, spreadsheets, document editing, Gantt charts, maps and desktop workspaces.
+2. Add gradients to the color picker and text, animate statistic values and arrange floating buttons along an arc.
+3. Support merged DOCX table cells, PDF export, cross-sheet formulas and EAN-13, EAN-8 and UPC-A barcodes.
+4. Add 264 Gallery examples and update the Chinese and English component and API documentation.
+5. Share a clock across relative time components in the same QML engine.

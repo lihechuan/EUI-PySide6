@@ -112,6 +112,42 @@
                 },
                 {
                     "demo": false,
+                    "index": "EHighlight",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Highlight",
+                    "source": "DesktopExamples.qml",
+                    "text": "Highlight"
+                },
+                {
+                    "demo": false,
+                    "index": "EResizeBox",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Resize box",
+                    "source": "DesktopExamples.qml",
+                    "text": "Resize box"
+                },
+                {
+                    "demo": false,
+                    "index": "EKbd",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Keyboard shortcut",
+                    "source": "DesktopExamples.qml",
+                    "text": "Keyboard shortcut"
+                },
+                {
+                    "demo": false,
+                    "index": "EButtonGroup",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Button group",
+                    "source": "DesktopExamples.qml",
+                    "text": "Button group"
+                },
+                {
+                    "demo": false,
                     "index": "EFloatButton",
                     "introducedIn": "",
                     "isNew": false,
@@ -121,12 +157,30 @@
                 },
                 {
                     "demo": false,
+                    "index": "EOverflowList",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Overflow list",
+                    "source": "DesktopExamples.qml",
+                    "text": "Overflow list"
+                },
+                {
+                    "demo": false,
                     "index": "ESplitterPanel",
                     "introducedIn": "",
                     "isNew": false,
                     "label": "Splitter panel",
                     "source": "LayoutExamples.qml",
                     "text": "Splitter panel"
+                },
+                {
+                    "demo": false,
+                    "index": "EDragMove",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Draggable container",
+                    "source": "DesktopExamples.qml",
+                    "text": "Draggable container"
                 },
                 {
                     "demo": false,
@@ -170,6 +224,15 @@
         },
         {
             "children": [
+                {
+                    "demo": false,
+                    "index": "ESettingCard",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Settings card",
+                    "source": "DesktopExamples.qml",
+                    "text": "Settings card"
+                },
                 {
                     "demo": false,
                     "index": "EApp",
@@ -286,6 +349,15 @@
                 },
                 {
                     "demo": false,
+                    "index": "EChatInput",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Chat input",
+                    "source": "DesktopExamples.qml",
+                    "text": "Chat input"
+                },
+                {
+                    "demo": false,
                     "index": "ECaptcha",
                     "introducedIn": "",
                     "isNew": false,
@@ -310,6 +382,24 @@
                     "label": "Cascader",
                     "source": "ExtendedFormExamples.qml",
                     "text": "Cascader"
+                },
+                {
+                    "demo": false,
+                    "index": "ESchemaForm",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Schema form",
+                    "source": "DesktopExamples.qml",
+                    "text": "Schema form"
+                },
+                {
+                    "demo": false,
+                    "index": "EFontPicker",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Font picker",
+                    "source": "DesktopExamples.qml",
+                    "text": "Font picker"
                 },
                 {
                     "demo": false,
@@ -349,12 +439,75 @@
                 },
                 {
                     "demo": false,
+                    "index": "ERangeInput",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Range input",
+                    "source": "DesktopExamples.qml",
+                    "text": "Range input"
+                },
+                {
+                    "demo": false,
+                    "index": "ESignature",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Signature pad",
+                    "source": "DesktopExamples.qml",
+                    "text": "Signature pad"
+                },
+                {
+                    "demo": false,
                     "index": "ETimePicker",
                     "introducedIn": "",
                     "isNew": false,
                     "label": "Time picker",
                     "source": "SelectionExamples.qml",
                     "text": "Time picker"
+                },
+                {
+                    "demo": false,
+                    "index": "EWheelPicker",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Wheel picker",
+                    "source": "DesktopExamples.qml",
+                    "text": "Wheel picker"
+                },
+                {
+                    "demo": false,
+                    "index": "EBlockEditor",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Block editor",
+                    "source": "DesktopExamples.qml",
+                    "text": "Block editor"
+                },
+                {
+                    "demo": false,
+                    "index": "EFormList",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Dynamic form rows",
+                    "source": "DesktopExamples.qml",
+                    "text": "Dynamic form rows"
+                },
+                {
+                    "demo": false,
+                    "index": "EPropertyGrid",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Property grid",
+                    "source": "DesktopExamples.qml",
+                    "text": "Property grid"
+                },
+                {
+                    "demo": false,
+                    "index": "ECascaderPanel",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Cascader panel",
+                    "source": "DesktopExamples.qml",
+                    "text": "Cascader panel"
                 },
                 {
                     "demo": false,
@@ -400,6 +553,15 @@
                     "label": "Color picker",
                     "source": "ExtendedFormExamples.qml",
                     "text": "Color picker"
+                },
+                {
+                    "demo": false,
+                    "index": "EFilterBuilder",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Filter builder",
+                    "source": "DesktopExamples.qml",
+                    "text": "Filter builder"
                 },
                 {
                     "demo": false,
@@ -481,6 +643,15 @@
                     "label": "Input group",
                     "source": "PrimeVueExamples.qml",
                     "text": "Input group"
+                },
+                {
+                    "demo": false,
+                    "index": "EMultiColumnSelect",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Multi-column select",
+                    "source": "DesktopExamples.qml",
+                    "text": "Multi-column select"
                 },
                 {
                     "demo": false,
@@ -589,6 +760,15 @@
                 },
                 {
                     "demo": false,
+                    "index": "EComment",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Comment",
+                    "source": "DesktopExamples.qml",
+                    "text": "Comment"
+                },
+                {
+                    "demo": false,
                     "index": "ESkeleton",
                     "introducedIn": "",
                     "isNew": false,
@@ -625,6 +805,15 @@
                 },
                 {
                     "demo": false,
+                    "index": "EBarcode",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Barcode",
+                    "source": "DesktopExamples.qml",
+                    "text": "Barcode"
+                },
+                {
+                    "demo": false,
                     "index": "EPagination",
                     "introducedIn": "",
                     "isNew": false,
@@ -643,12 +832,39 @@
                 },
                 {
                     "demo": false,
+                    "index": "EEquation",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Equation",
+                    "source": "DesktopExamples.qml",
+                    "text": "Equation"
+                },
+                {
+                    "demo": false,
                     "index": "EProgress",
                     "introducedIn": "",
                     "isNew": false,
                     "label": "Progress",
                     "source": "FeedbackExamples.qml",
                     "text": "Progress"
+                },
+                {
+                    "demo": false,
+                    "index": "ETagGroup",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Tag group",
+                    "source": "DesktopExamples.qml",
+                    "text": "Tag group"
+                },
+                {
+                    "demo": false,
+                    "index": "EChatView",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Chat view",
+                    "source": "DesktopExamples.qml",
+                    "text": "Chat view"
                 },
                 {
                     "demo": false,
@@ -694,6 +910,24 @@
                     "label": "Carousel",
                     "source": "ExtendedDataExamples.qml",
                     "text": "Carousel"
+                },
+                {
+                    "demo": false,
+                    "index": "ELogViewer",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Log viewer",
+                    "source": "DesktopExamples.qml",
+                    "text": "Log viewer"
+                },
+                {
+                    "demo": false,
+                    "index": "EUndoView",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Undo history",
+                    "source": "DesktopExamples.qml",
+                    "text": "Undo history"
                 },
                 {
                     "demo": false,
@@ -769,6 +1003,24 @@
                 },
                 {
                     "demo": false,
+                    "index": "EJsonViewer",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "JSON viewer",
+                    "source": "DesktopExamples.qml",
+                    "text": "JSON viewer"
+                },
+                {
+                    "demo": false,
+                    "index": "ERelativeTime",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Relative time",
+                    "source": "DesktopExamples.qml",
+                    "text": "Relative time"
+                },
+                {
+                    "demo": false,
                     "index": "EStatusView",
                     "introducedIn": "",
                     "isNew": false,
@@ -811,6 +1063,15 @@
                     "label": "Inplace",
                     "source": "PrimeVueExamples.qml",
                     "text": "Inplace"
+                },
+                {
+                    "demo": false,
+                    "index": "EMarkdown",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Markdown reader",
+                    "source": "DesktopExamples.qml",
+                    "text": "Markdown reader"
                 },
                 {
                     "demo": false,
@@ -928,6 +1189,15 @@
                 },
                 {
                     "demo": false,
+                    "index": "ERibbon",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Ribbon",
+                    "source": "DesktopExamples.qml",
+                    "text": "Ribbon"
+                },
+                {
+                    "demo": false,
                     "index": "ESteps",
                     "introducedIn": "",
                     "isNew": false,
@@ -1027,6 +1297,15 @@
                 },
                 {
                     "demo": false,
+                    "index": "EBottomNavigation",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Bottom navigation",
+                    "source": "DesktopExamples.qml",
+                    "text": "Bottom navigation"
+                },
+                {
+                    "demo": false,
                     "index": "EMegaMenu",
                     "introducedIn": "1.3.0",
                     "isNew": false,
@@ -1123,12 +1402,48 @@
                 },
                 {
                     "demo": false,
+                    "index": "EStatusBar",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Status bar",
+                    "source": "DesktopExamples.qml",
+                    "text": "Status bar"
+                },
+                {
+                    "demo": false,
+                    "index": "ETrigger",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Popup trigger",
+                    "source": "DesktopExamples.qml",
+                    "text": "Popup trigger"
+                },
+                {
+                    "demo": false,
+                    "index": "ELoadingBar",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Loading bar",
+                    "source": "DesktopExamples.qml",
+                    "text": "Loading bar"
+                },
+                {
+                    "demo": false,
                     "index": "ENotification",
                     "introducedIn": "",
                     "isNew": false,
                     "label": "Notification",
                     "source": "OverlayExamples.qml",
                     "text": "Notification"
+                },
+                {
+                    "demo": false,
+                    "index": "EMarquee",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Scrolling announcement",
+                    "source": "DesktopExamples.qml",
+                    "text": "Scrolling announcement"
                 },
                 {
                     "demo": false,
@@ -1234,6 +1549,24 @@
                 },
                 {
                     "demo": false,
+                    "index": "EImageCropper",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Image cropper",
+                    "source": "DesktopExamples.qml",
+                    "text": "Image cropper"
+                },
+                {
+                    "demo": false,
+                    "index": "ELottie",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Lottie animation",
+                    "source": "DesktopExamples.qml",
+                    "text": "Lottie animation"
+                },
+                {
+                    "demo": false,
                     "index": "ERipple",
                     "introducedIn": "1.3.0",
                     "isNew": false,
@@ -1303,6 +1636,24 @@
                 },
                 {
                     "demo": false,
+                    "index": "EGantt",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Gantt chart",
+                    "source": "DesktopExamples.qml",
+                    "text": "Gantt chart"
+                },
+                {
+                    "demo": false,
+                    "index": "EMapView",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Map view",
+                    "source": "DesktopExamples.qml",
+                    "text": "Map view"
+                },
+                {
+                    "demo": false,
                     "index": "ETextArea",
                     "introducedIn": "",
                     "isNew": false,
@@ -1339,6 +1690,15 @@
                 },
                 {
                     "demo": false,
+                    "index": "EPivotPanel",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Pivot table",
+                    "source": "DesktopExamples.qml",
+                    "text": "Pivot table"
+                },
+                {
+                    "demo": false,
                     "index": "ERadioButton",
                     "introducedIn": "",
                     "isNew": false,
@@ -1354,6 +1714,42 @@
                     "label": "Theme switch",
                     "source": "FormExamples.qml",
                     "text": "Theme switch"
+                },
+                {
+                    "demo": false,
+                    "index": "ECodeEditor",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Code editor",
+                    "source": "DesktopExamples.qml",
+                    "text": "Code editor"
+                },
+                {
+                    "demo": false,
+                    "index": "EPdfViewer",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "PDF viewer",
+                    "source": "DesktopExamples.qml",
+                    "text": "PDF viewer"
+                },
+                {
+                    "demo": false,
+                    "index": "ESpreadsheet",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Spreadsheet",
+                    "source": "DesktopExamples.qml",
+                    "text": "Spreadsheet"
+                },
+                {
+                    "demo": false,
+                    "index": "EDiagram",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Diagram editor",
+                    "source": "DesktopExamples.qml",
+                    "text": "Diagram editor"
                 },
                 {
                     "demo": false,
@@ -1375,6 +1771,33 @@
                 },
                 {
                     "demo": false,
+                    "index": "EDiffViewer",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Diff viewer",
+                    "source": "DesktopExamples.qml",
+                    "text": "Diff viewer"
+                },
+                {
+                    "demo": false,
+                    "index": "EDockManager",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Dock manager",
+                    "source": "DesktopExamples.qml",
+                    "text": "Dock manager"
+                },
+                {
+                    "demo": false,
+                    "index": "EPrintPreview",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Print preview",
+                    "source": "DesktopExamples.qml",
+                    "text": "Print preview"
+                },
+                {
+                    "demo": false,
                     "index": "ECheckBoxButton",
                     "introducedIn": "",
                     "isNew": false,
@@ -1393,6 +1816,15 @@
                 },
                 {
                     "demo": false,
+                    "index": "EFileExplorer",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "File explorer",
+                    "source": "DesktopExamples.qml",
+                    "text": "File explorer"
+                },
+                {
+                    "demo": false,
                     "index": "ECircleProgress",
                     "introducedIn": "",
                     "isNew": false,
@@ -1402,12 +1834,48 @@
                 },
                 {
                     "demo": false,
+                    "index": "ESystemTrayIcon",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "System tray icon",
+                    "source": "DesktopExamples.qml",
+                    "text": "System tray icon"
+                },
+                {
+                    "demo": false,
+                    "index": "EMdiArea",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Multiple document area",
+                    "source": "DesktopExamples.qml",
+                    "text": "Multiple document area"
+                },
+                {
+                    "demo": false,
                     "index": "ECheckBoxGroup",
                     "introducedIn": "",
                     "isNew": false,
                     "label": "Checkbox group",
                     "source": "ExtendedFormExamples.qml",
                     "text": "Checkbox group"
+                },
+                {
+                    "demo": false,
+                    "index": "EDashboardLayout",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Dashboard layout",
+                    "source": "DesktopExamples.qml",
+                    "text": "Dashboard layout"
+                },
+                {
+                    "demo": false,
+                    "index": "EDocumentEditor",
+                    "introducedIn": "1.5.0",
+                    "isNew": true,
+                    "label": "Document editor",
+                    "source": "DesktopExamples.qml",
+                    "text": "Document editor"
                 },
                 {
                     "demo": false,
@@ -6241,8 +6709,7 @@
                         "type": "heatmap"
                     }
                 ],
-                "tooltip": {
-                },
+                "tooltip": {},
                 "visualMap": {
                     "bottom": 0,
                     "left": "center",
@@ -6392,8 +6859,7 @@
                 "xAxis": {
                     "type": "category"
                 },
-                "yAxis": {
-                }
+                "yAxis": {}
             },
             "doughnut": {
                 "legend": {
@@ -6611,8 +7077,7 @@
                         "type": "gauge"
                     }
                 ],
-                "tooltip": {
-                }
+                "tooltip": {}
             },
             "graph": {
                 "series": [
@@ -6674,8 +7139,7 @@
                         "type": "graph"
                     }
                 ],
-                "tooltip": {
-                }
+                "tooltip": {}
             },
             "heatmap": {
                 "grid": {
@@ -6834,8 +7298,7 @@
                         "type": "heatmap"
                     }
                 ],
-                "tooltip": {
-                },
+                "tooltip": {},
                 "visualMap": {
                     "bottom": 0,
                     "left": "center",
@@ -7060,8 +7523,7 @@
                         "type": "lines"
                     }
                 ],
-                "tooltip": {
-                },
+                "tooltip": {},
                 "xAxis": {
                     "max": 100,
                     "min": 0
@@ -7383,8 +7845,7 @@
                         "type": "pictorialBar"
                     }
                 ],
-                "tooltip": {
-                },
+                "tooltip": {},
                 "xAxis": {
                     "data": [
                         "QML",
@@ -7453,8 +7914,7 @@
                 "polar": {
                     "radius": "70%"
                 },
-                "radiusAxis": {
-                },
+                "radiusAxis": {},
                 "series": [
                     {
                         "coordinateSystem": "polar",
@@ -7483,8 +7943,7 @@
                         "type": "bar"
                     }
                 ],
-                "tooltip": {
-                }
+                "tooltip": {}
             },
             "progressGauge": {
                 "series": [
@@ -7527,8 +7986,7 @@
                         "type": "gauge"
                     }
                 ],
-                "tooltip": {
-                }
+                "tooltip": {}
             },
             "radar": {
                 "legend": {
@@ -7589,8 +8047,7 @@
                         "type": "radar"
                     }
                 ],
-                "tooltip": {
-                }
+                "tooltip": {}
             },
             "radialTree": {
                 "series": [
@@ -7643,8 +8100,7 @@
                         "type": "tree"
                     }
                 ],
-                "tooltip": {
-                }
+                "tooltip": {}
             },
             "rose": {
                 "legend": {
@@ -8136,8 +8592,7 @@
                         "type": "sunburst"
                     }
                 ],
-                "tooltip": {
-                }
+                "tooltip": {}
             },
             "themeRiver": {
                 "legend": {
@@ -8421,8 +8876,7 @@
                         "type": "tree"
                     }
                 ],
-                "tooltip": {
-                }
+                "tooltip": {}
             },
             "treemap": {
                 "series": [
@@ -8474,8 +8928,7 @@
                         }
                     }
                 ],
-                "tooltip": {
-                }
+                "tooltip": {}
             }
         },
         "EChartsTypes": [
@@ -20078,7 +20531,7 @@
         "ETimeSelectExample": "ETimeSelect {\n    step: 30\n    end: \"18:00\"\n    start: \"09:00\"\n}",
         "ETransferExample": "ETransfer {\n    width: 620\n    data: exampleData.models.TransferItems\n    value: exampleData.models.InitialTransferredKeys\n}",
         "ETreeSelectExample": "ETreeSelect {\n    clearable: true\n    leavesOnly: true\n    data: exampleData.models.Regions\n}",
-        "EUploadExample": "EUpload {\n    limit: 5\n    width: 520\n    action: uploadUrl.text\n}",
+        "EUploadExample": "Column {\n    spacing: 16\n    width: Math.min(520, parent.width)\n\n    EInput {\n        id: uploadUrl\n\n        clearable: true\n        width: parent.width\n        placeholderText: \"HTTP or HTTPS upload URL\"\n    }\n    EUpload {\n        limit: 5\n        width: parent.width\n        action: uploadUrl.text.trim()\n    }\n}",
         "ExtendedDataExamplesSample0": "ECalendar {\n    value: \"2026-10-10\"\n    maxDate: \"2026-12-31\"\n    minDate: \"2026-01-01\"\n}",
         "ExtendedDataExamplesSample1": "ECarousel {\n    model: [\"First page\", \"Second page\"]\n    delegate: Component {\n        EText {\n            text: parent.modelData\n        }\n    }\n}",
         "ExtendedDataExamplesSample10": "ETour {\n    id: tour\n\n    steps: [{\n        \"target\": startButton,\n        \"title\": qsTr(\"Start\"),\n        \"description\": qsTr(\"Click this button.\")\n    }]\n}",
@@ -20119,7 +20572,7 @@
         "LayoutExamplesSample7": "ESplitter {\n    width: 600\n    height: 160\n\n    ERectangle {\n        border.width: 1\n        SplitView.minimumWidth: 100\n        SplitView.preferredWidth: 200\n        color: EPaletteManager.ThemePalette.surfaceComponent(ETheme.dark)\n        border.color: EPaletteManager.ThemePalette.borderDefault(ETheme.dark)\n    }\n    ERectangle {\n        border.width: 1\n        SplitView.fillWidth: true\n        color: EPaletteManager.ThemePalette.surfaceComponent(ETheme.dark)\n        border.color: EPaletteManager.ThemePalette.borderDefault(ETheme.dark)\n    }\n}",
         "LayoutExamplesSample8": "ETypography {\n    level: 2\n    text: qsTr(\"Heading\")\n}",
         "LayoutExamplesSample9": "EConfigProvider {\n    size: EStyle.Small\n\n    EButton {\n        text: \"Button\"\n    }\n}",
-        "MediaPlayer": "EMediaPlayer {\n    width: 480\n    height: 300\n    source: \"file:///C:/media/video.mp4\"\n}",
+        "MediaPlayer": "Column {\n    spacing: 20\n    width: parent.width\n\n    EInput {\n        id: mediaSource\n\n        clearable: true\n        width: parent.width\n        placeholderText: \"file:///C:/media/video.mp4 or a media URL\"\n    }\n    EMediaPlayer {\n        id: player\n\n        height: 260\n        width: parent.width\n        source: mediaSource.text\n    }\n    Flow {\n        spacing: 12\n        width: parent.width\n\n        EButton {\n            text: \"Play / pause\"\n            enabled: mediaSource.text.length > 0\n\n            onClicked: player.playbackState === 1 ? player.pause() : player.play()\n        }\n        EButton {\n            text: \"Stop\"\n\n            onClicked: player.stop()\n        }\n        ESwitch {\n            text: \"Mute\"\n\n            onCheckedChanged: player.muted = checked\n        }\n    }\n    ESlider {\n        to: player.duration\n        value: player.position\n        enabled: player.duration > 0\n        width: Math.min(480, parent.width)\n\n        onMoved: player.seek(value)\n    }\n    EText {\n        font.pixelSize: 14\n        width: parent.width\n        wrapMode: Text.WordWrap\n        text: player.errorString\n        color: EPaletteManager.ThemePalette.fetchColorForStyle(EStyle.Danger)\n    }\n}",
         "MenuBar": "EMenuBar {\n    model: [{\n        \"text\": qsTr(\"File\"),\n        \"children\": [{\n            \"index\": \"new\",\n            \"text\": qsTr(\"New\")\n        }]\n    }]\n\n    onCommand: function(index, item) {\n        console.log(index, item.text)\n    }\n}",
         "NavigationExamplesSample0": "ETabs {\n    currentIndex: 0\n    model: [\"Overview\", \"Settings\"]\n}",
         "NavigationExamplesSample1": "EBreadcrumb {\n    model: [\"Home\", \"Components\", \"Navigation\"]\n}",

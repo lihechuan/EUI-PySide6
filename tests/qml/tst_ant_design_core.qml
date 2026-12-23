@@ -296,11 +296,13 @@ TestCase {
         verify(list.setPage(3))
         tryCompare(pager, "currentPage", 3)
         list.itemDelegate = countingRow
+        let pagedRow
         tryVerify(function() {
-            return findChild(list, "listyTestRow") !== null
+            const row = list.view.itemAtIndex(0)
+            pagedRow = row ? findChild(row, "listyTestRow") : null
+            return pagedRow !== null && pagedRow.itemData !== null
         })
-        const pagedRow = findChild(list, "listyTestRow")
-        verify(pagedRow.itemData !== null)
+        compare(pagedRow.itemData.title, "Row 20")
         compare(pagedRow.itemKey, 20)
         verify(!list.setPage(0))
         verify(!list.setPage(NaN))

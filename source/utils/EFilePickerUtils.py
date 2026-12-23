@@ -1,10 +1,21 @@
 from pathlib import Path
-from PySide6.QtCore import QObject, Slot, QUrl
+from PySide6.QtQml import qmlEngine
+from PySide6.QtCore import QMetaObject, QObject, QTimer, QUrl, Slot
 
 class PickerFileUtils(QObject):
     @Slot(QUrl, result=str)
     def filePath(self, url):
         return str(Path(url.toLocalFile())) if url.isLocalFile() else url.toDisplayString()
+
+    @Slot(QObject)
+    def releaseDialog(self, dialog):
+        engine = qmlEngine(self)
+        if not engine or not dialog or qmlEngine(dialog) != engine:
+            return
+        # Let the Windows dialog thread enter and leave its event loop after the control is gone.
+        dialog.setParent(engine)
+        QTimer.singleShot(500, dialog, lambda: QMetaObject.invokeMethod(dialog, "close"))
+        QTimer.singleShot(1000, dialog, dialog.deleteLater)
 
     @Slot("QVariantList", str, bool, result="QVariantMap")
     def selection(self, urls, mode, multiple):

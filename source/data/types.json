@@ -9,6 +9,10 @@
       "controls/basic/ECol.qml"
     ],
     [
+      "EKbd",
+      "controls/basic/EKbd.qml"
+    ],
+    [
       "ERow",
       "controls/basic/ERow.qml"
     ],
@@ -81,6 +85,10 @@
       "controls/data/EEmpty.qml"
     ],
     [
+      "EGantt",
+      "controls/data/EGantt.qml"
+    ],
+    [
       "EImage",
       "controls/data/EImage.qml"
     ],
@@ -119,6 +127,10 @@
     [
       "EAvatar",
       "controls/data/EAvatar.qml"
+    ],
+    [
+      "ELottie",
+      "controls/data/ELottie.qml"
     ],
     [
       "EQRCode",
@@ -161,12 +173,24 @@
       "controls/basic/EHeader.qml"
     ],
     [
+      "EBarcode",
+      "controls/data/EBarcode.qml"
+    ],
+    [
       "ECaptcha",
       "controls/form/ECaptcha.qml"
     ],
     [
+      "EComment",
+      "controls/data/EComment.qml"
+    ],
+    [
       "ECompare",
       "controls/data/ECompare.qml"
+    ],
+    [
+      "EDiagram",
+      "controls/data/EDiagram.qml"
     ],
     [
       "EDock",
@@ -183,6 +207,14 @@
     [
       "EListbox",
       "controls/form/EListbox.qml"
+    ],
+    [
+      "EMapView",
+      "controls/data/EMapView.qml"
+    ],
+    [
+      "EMarquee",
+      "controls/data/EMarquee.qml"
     ],
     [
       "EMention",
@@ -233,6 +265,10 @@
       "controls/form/ECascader.qml"
     ],
     [
+      "EChatView",
+      "controls/data/EChatView.qml"
+    ],
+    [
       "ECheckBox",
       "controls/form/ECheckBox.qml"
     ],
@@ -253,8 +289,16 @@
       "controls/others/EDivider.qml"
     ],
     [
+      "EEquation",
+      "controls/data/EEquation.qml"
+    ],
+    [
       "EFormItem",
       "controls/form/EFormItem.qml"
+    ],
+    [
+      "EFormList",
+      "controls/form/EFormList.qml"
     ],
     [
       "EInputOtp",
@@ -269,6 +313,14 @@
       "controls/data/EListItem.qml"
     ],
     [
+      "EMarkdown",
+      "controls/data/EMarkdown.qml"
+    ],
+    [
+      "EMdiArea",
+      "controls/layout/EMdiArea.qml"
+    ],
+    [
       "EOrgChart",
       "controls/data/EOrgChart.qml"
     ],
@@ -279,6 +331,10 @@
     [
       "ESteps",
       "controls/navigation/ESteps.qml"
+    ],
+    [
+      "ETagGroup",
+      "controls/data/ETagGroup.qml"
     ],
     [
       "ETerminal",
@@ -293,12 +349,20 @@
       "controls/form/ETransfer.qml"
     ],
     [
+      "EUndoView",
+      "controls/data/EUndoView.qml"
+    ],
+    [
       "EAcrylic",
       "controls/effects/EAcrylic.qml"
     ],
     [
       "EDialog",
       "controls/indicator/EDialog.qml"
+    ],
+    [
+      "EDragMove",
+      "controls/basic/EDragMove.qml"
     ],
     [
       "EDrawer",
@@ -325,16 +389,36 @@
       "controls/navigation/EAnchor.qml"
     ],
     [
+      "EChatInput",
+      "controls/form/EChatInput.qml"
+    ],
+    [
       "ECountdown",
       "controls/data/ECountdown.qml"
+    ],
+    [
+      "EHighlight",
+      "controls/data/EHighlight.qml"
     ],
     [
       "EIftaLabel",
       "controls/form/EIftaLabel.qml"
     ],
     [
+      "ELogViewer",
+      "controls/data/ELogViewer.qml"
+    ],
+    [
       "EOrderList",
       "controls/data/EOrderList.qml"
+    ],
+    [
+      "EPdfViewer",
+      "controls/data/EPdfViewer.qml"
+    ],
+    [
+      "ERibbon",
+      "controls/navigation/ERibbon.qml"
     ],
     [
       "EScheduler",
@@ -343,6 +427,10 @@
     [
       "ESegmented",
       "controls/data/ESegmented.qml"
+    ],
+    [
+      "ESignature",
+      "controls/form/ESignature.qml"
     ],
     [
       "EStatistic",
@@ -381,6 +469,10 @@
       "controls/basic/ERectangle.qml"
     ],
     [
+      "EResizeBox",
+      "controls/basic/EResizeBox.qml"
+    ],
+    [
       "EScrollbar",
       "controls/basic/EScrollbar.qml"
     ],
@@ -389,12 +481,24 @@
       "controls/indicator/EToolTip.qml"
     ],
     [
+      "ETrigger",
+      "controls/indicator/ETrigger.qml"
+    ],
+    [
       "EBacktop",
       "controls/navigation/EBacktop.qml"
     ],
     [
+      "ECodeEditor",
+      "controls/data/ECodeEditor.qml"
+    ],
+    [
       "EDatePicker",
       "controls/form/EDatePicker.qml"
+    ],
+    [
+      "EDiffViewer",
+      "controls/data/EDiffViewer.qml"
     ],
     [
       "EFilePicker",
@@ -405,8 +509,16 @@
       "controls/form/EFloatLabel.qml"
     ],
     [
+      "EFontPicker",
+      "controls/form/EFontPicker.qml"
+    ],
+    [
       "EInputGroup",
       "controls/form/EInputGroup.qml"
+    ],
+    [
+      "EJsonViewer",
+      "controls/data/EJsonViewer.qml"
     ],
     [
       "EMenuBar",
@@ -421,12 +533,28 @@
       "controls/data/EPagination.qml"
     ],
     [
+      "EPivotPanel",
+      "controls/data/EPivotPanel.qml"
+    ],
+    [
       "ERadioGroup",
       "controls/form/ERadioGroup.qml"
     ],
     [
+      "ERangeInput",
+      "controls/form/ERangeInput.qml"
+    ],
+    [
+      "ESchemaForm",
+      "controls/form/ESchemaForm.qml"
+    ],
+    [
       "ESidebar",
       "controls/navigation/ESidebar.qml"
+    ],
+    [
+      "EStatusBar",
+      "controls/layout/EStatusBar.qml"
     ],
     [
       "EStatusView",
@@ -469,6 +597,14 @@
       "controls/data/EAvatarGroup.qml"
     ],
     [
+      "EBlockEditor",
+      "controls/data/EBlockEditor.qml"
+    ],
+    [
+      "EButtonGroup",
+      "controls/form/EButtonGroup.qml"
+    ],
+    [
       "EColorPicker",
       "controls/form/EColorPicker.qml"
     ],
@@ -497,8 +633,20 @@
       "controls/form/ERangeSlider.qml"
     ],
     [
+      "ESettingCard",
+      "controls/form/ESettingCard.qml"
+    ],
+    [
+      "ESpreadsheet",
+      "controls/data/ESpreadsheet.qml"
+    ],
+    [
       "EThemeSwitch",
       "controls/form/EThemeSwitch.qml"
+    ],
+    [
+      "EWheelPicker",
+      "controls/form/EWheelPicker.qml"
     ],
     [
       "EBorderBeam",
@@ -517,8 +665,32 @@
       "controls/data/EDescriptions.qml"
     ],
     [
+      "EDockManager",
+      "controls/layout/EDockManager.qml"
+    ],
+    [
+      "EFileExplorer",
+      "controls/data/EFileExplorer.qml"
+    ],
+    [
       "EFolderPicker",
       "controls/form/EFolderPicker.qml"
+    ],
+    [
+      "EImageCropper",
+      "controls/data/EImageCropper.qml"
+    ],
+    [
+      "EPrintPreview",
+      "controls/data/EPrintPreview.qml"
+    ],
+    [
+      "EPropertyGrid",
+      "controls/data/EPropertyGrid.qml"
+    ],
+    [
+      "ERelativeTime",
+      "controls/data/ERelativeTime.qml"
     ],
     [
       "ESkeletonItem",
@@ -529,8 +701,16 @@
       "controls/basic/ECopyableText.qml"
     ],
     [
+      "ELoadingBar",
+      "controls/indicator/ELoadingBar.qml"
+    ],
+    [
       "EMessageBox",
       "controls/indicator/EMessageBox.qml"
+    ],
+    [
+      "EOverflowList",
+      "controls/basic/EOverflowList.qml"
     ],
     [
       "EPopconfirm",
@@ -545,8 +725,16 @@
       "controls/navigation/EBreadcrumb.qml"
     ],
     [
+      "ECascaderPanel",
+      "controls/form/ECascaderPanel.qml"
+    ],
+    [
       "ECheckBoxGroup",
       "controls/form/ECheckBoxGroup.qml"
+    ],
+    [
+      "EFilterBuilder",
+      "controls/data/EFilterBuilder.qml"
     ],
     [
       "EPageHeader",
@@ -569,6 +757,10 @@
       "controls/form/EDateTimePicker.qml"
     ],
     [
+      "EDocumentEditor",
+      "controls/data/EDocumentEditor.qml"
+    ],
+    [
       "EInfiniteScroll",
       "controls/data/EInfiniteScroll.qml"
     ],
@@ -589,6 +781,10 @@
       "controls/form/EDatePickerPanel.qml"
     ],
     [
+      "ESystemTrayIcon",
+      "controls/others/ESystemTrayIcon.qml"
+    ],
+    [
       "EDialogService",
       "controls/indicator/EDialogService.qml"
     ],
@@ -603,6 +799,10 @@
     [
       "EColorPickerPanel",
       "controls/form/EColorPickerPanel.qml"
+    ],
+    [
+      "EDashboardLayout",
+      "controls/layout/EDashboardLayout.qml"
     ],
     [
       "EAnimateOnScroll",
@@ -621,8 +821,16 @@
       "controls/navigation/ECommandPalette.qml"
     ],
     [
+      "EMultiColumnSelect",
+      "controls/form/EMultiColumnSelect.qml"
+    ],
+    [
       "EApplicationWindow",
       "controls/basic/EApplicationWindow.qml"
+    ],
+    [
+      "EBottomNavigation",
+      "controls/navigation/EBottomNavigation.qml"
     ]
   ],
   "private": [

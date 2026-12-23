@@ -5,8 +5,8 @@ import "../config/EControlConfig.js" as EControlConfig
 import "../data/private/TableOperations.js" as DataOperations
 import QtQuick 2.15
 import QtQml 2.15
-import QtQuick.Window 2.15
 import QtQuick.Controls
+import QtQuick.Window 2.15
 
 FormControls.EInput {
     id: control
@@ -69,10 +69,14 @@ FormControls.EInput {
     function open() {
         if (!enabled)
             return
+        preparePanel()
+        cascadePopup.open()
+    }
+
+    function preparePanel() {
         internal.path = []
         internal.levels = [effectiveOptions]
         query = ""
-        cascadePopup.open()
     }
 
     function isChecked(path) {
@@ -368,6 +372,7 @@ FormControls.EInput {
             spacing: 6
 
             EInput {
+                text: control.query
                 width: parent.width
                 visible: control.filterable
                 placeholderText: control.placeholderText

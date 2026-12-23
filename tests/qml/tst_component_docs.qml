@@ -66,7 +66,7 @@ TestCase {
                 }
             }
         }
-        compare(result.length, 304)
+        compare(result.length, 408)
         return result
     }
 

@@ -30,6 +30,42 @@ TestCase {
         }
     }
 
+    function restoreTestFocus() {
+        const window = testCase.Window.window
+        if (Qt.platform.pluginName === "offscreen") {
+            window.requestActivate()
+            tryCompare(window.contentItem, "activeFocus", true)
+        } else if (Qt.platform.pluginName === "windows") {
+            tryCompare(window, "active", true)
+        }
+    }
+
+    function test_disposeOpenUpload() {
+        const upload = createTemporaryObject(uploadComponent, testCase)
+        upload.open()
+        const dialog = findChild(upload, "uploadFileDialog")
+        verify(dialog !== null)
+        tryCompare(dialog, "visible", true)
+        upload.destroy()
+        tryVerify(function() { return !dialog || !dialog.visible })
+        restoreTestFocus()
+    }
+
+    function test_closeOnPopupVisible() {
+        const picker = createTemporaryObject(pickerComponent, testCase, {value: "original"})
+        let opened = false
+        picker.popupVisibleChanged.connect(function() {
+            if (picker.popupVisible) {
+                opened = true
+                picker.close()
+            }
+        })
+        verify(picker.open())
+        tryVerify(function() { return opened && !picker.popupVisible })
+        restoreTestFocus()
+        compare(picker.value, "original")
+    }
+
     function test_removeDuringAbort() {
         const item = createTemporaryObject(uploadComponent, testCase)
         item.fileList = [{url: "file:///first.csv", status: "ready"},
@@ -149,6 +185,24 @@ TestCase {
         compare(item.lastError, "")
     }
 
+    function test_cancelPendingDialogs() {
+        const upload = createTemporaryObject(uploadComponent, testCase)
+        const picker = createTemporaryObject(pickerComponent, testCase, {value: "original"})
+        upload.open()
+        upload.enabled = false
+        upload.enabled = true
+        verify(picker.open())
+        picker.close()
+        verify(picker.open())
+        picker.mode = "folder"
+        wait(60)
+        compare(picker.dialog, null)
+        verify(!picker.popupVisible)
+        compare(picker.value, "original")
+        verify(!findChild(upload, "uploadFileDialog").visible)
+        compare(upload.fileList.length, 0)
+    }
+
     function test_readonlyMentionAndAutocompleteEnterGuard() {
         const mention = createTemporaryObject(mentionComponent, testCase, {readOnly: true, text: "@Alice "})
         mention.cursorPosition = 6
@@ -207,6 +261,27 @@ TestCase {
         verify(!item.removeFile(0.5))
         verify(item.handleRemove(item.fileList[0]))
         compare(item.fileList.length, 0)
+    }
+
+    function test_reopenDuringClose() {
+        const picker = createTemporaryObject(pickerComponent, testCase, {value: "original"})
+        let reopened = false
+        picker.popupVisibleChanged.connect(function() {
+            if (picker.popupVisible && !reopened) {
+                reopened = true
+                picker.close()
+                verify(picker.open())
+            }
+        })
+        verify(picker.open())
+        tryVerify(function() { return reopened && !picker.dialog.guard.opening.running })
+        verify(picker.popupVisible)
+        picker.close()
+        verify(picker.open())
+        picker.mode = "folder"
+        tryVerify(function() { return !picker.popupVisible })
+        compare(picker.value, "original")
+        restoreTestFocus()
     }
 
     function test_uploadTransformedLocalFile() {
@@ -738,16 +813,19 @@ TestCase {
             const folder = findChild(item, "uploadFileDialog")
             verify(folder !== null && folder !== dialog)
             tryCompare(folder, "visible", true)
-            folder.close()
+            item.enabled = false
             tryCompare(folder, "visible", false)
             item.directory = false
+            item.enabled = true
             item.open()
             tryVerify(function() { return findChild(item, "uploadFileDialog") !== folder })
             const files = findChild(item, "uploadFileDialog")
             verify(files !== null && files !== folder)
             compare(files.fileMode, 1)
-            files.close()
+            tryCompare(files, "visible", true)
+            item.enabled = false
             tryCompare(files, "visible", false)
+            restoreTestFocus()
             return
         }
         compare(dialog.selectFolder, true)
@@ -781,6 +859,11 @@ TestCase {
                 objectName: "providerAutocomplete"
             }
         }
+    }
+    Component {
+        id: pickerComponent
+
+        EFilePicker {}
     }
     Component {
         id: uploadComponent

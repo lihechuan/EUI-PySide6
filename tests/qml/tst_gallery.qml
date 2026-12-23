@@ -552,82 +552,6 @@ TestCase {
         window.close()
     }
 
-    function test_windowNavigation() {
-        ELocale.language = "en"
-        const component = Qt.createComponent("../../example/qml/component/App.qml")
-        compare(component.status, Component.Ready, component.errorString())
-        const window = component.createObject(null)
-        verify(window !== null, component.errorString())
-        const loader = findChild(window, "galleryLoader")
-        tryCompare(loader, "status", Loader.Ready)
-        compare(window.currentComponent, "")
-        compare(window.currentSource, "Overview.qml")
-        verify(loader.item.componentCount > 80)
-        window.requestActivate()
-        waitForRendering(window.contentItem)
-        const navigationToggle = findChild(window, "galleryNavigationToggle")
-        const search = findChild(window, "gallerySearch")
-        const expandedWidth = loader.width
-        mouseClick(navigationToggle)
-        compare(window.navigationExpanded, false)
-        compare(search.visible, false)
-        tryVerify(function() {
-            return loader.width > expandedWidth
-        })
-        mouseClick(navigationToggle)
-        compare(window.navigationExpanded, true)
-        compare(search.visible, true)
-        tryCompare(loader, "width", expandedWidth)
-        window.showComponent(exampleCatalog.find("ETable"))
-        tryCompare(loader, "status", Loader.Ready)
-        compare(loader.item.selectedComponent, "ETable")
-        window.showComponent(exampleCatalog.find("ESelect"))
-        tryCompare(loader, "status", Loader.Ready)
-        compare(loader.item.selectedComponent, "ESelect")
-        search.text = "table"
-        compare(window.pages.length, 1)
-        compare(window.pages[0].children.length, 1)
-        tryVerify(function() {
-            const entry = findChild(window.contentItem, "galleryNavEntry")
-            return entry !== null && entry.visible && entry.entry.index === "ETable"
-        })
-        const entry = findChild(window.contentItem, "galleryNavEntry")
-        compare(entry.entry.index, "ETable")
-        mouseClick(entry)
-        tryCompare(loader, "status", Loader.Ready)
-        compare(window.currentComponent, "ETable")
-        compare(loader.item.selectedComponent, "ETable")
-        compare(entry.selected, true)
-        const languageSwitch = findChild(window, "galleryLanguageSwitch")
-        window.requestActivate()
-        waitForRendering(window.contentItem)
-        mouseClick(languageSwitch)
-        compare(ELocale.language, "zh")
-        compare(exampleCatalog.find("ETable").label, "表格")
-        mouseClick(languageSwitch)
-        compare(ELocale.language, "en")
-        tryVerify(function() { return visibleSource(loader.item) !== null })
-        const source = visibleSource(loader.item)
-        verify(source !== null)
-        verify(source.code.indexOf("\n") >= 0)
-        compare(source.expanded, false)
-        const collapsedHeight = source.implicitHeight
-        source.expanded = true
-        tryVerify(function() {
-            return source.implicitHeight > collapsedHeight
-        })
-        const sourceText = findChild(source, "gallerySourceText")
-        verify(sourceText.contentHeight > sourceText.font.pixelSize * 2)
-        compare(findChild(source, "gallerySourceToggle").text, ELocale.texts.HideSource)
-        source.expanded = false
-        tryCompare(source, "implicitHeight", collapsedHeight)
-        window.showOverview()
-        tryCompare(loader, "status", Loader.Ready)
-        verify(loader.item.componentCount > 80)
-        window.close()
-        window.destroy()
-    }
-
     function test_titleBarActionsAndNarrowLayout() {
         ELocale.language = "en"
         ETheme.setDark(false)
@@ -696,6 +620,86 @@ TestCase {
         compare(theme.checked, false)
         compare(window.visibility, visibility)
         verify(window.visible)
+    }
+
+    function test_windowNavigation() {
+        ELocale.language = "en"
+        const component = Qt.createComponent("../../example/qml/component/App.qml")
+        compare(component.status, Component.Ready, component.errorString())
+        const window = component.createObject(null)
+        verify(window !== null, component.errorString())
+        const loader = findChild(window, "galleryLoader")
+        tryCompare(loader, "status", Loader.Ready)
+        compare(window.currentComponent, "")
+        compare(window.currentSource, "Overview.qml")
+        verify(loader.item.componentCount > 80)
+        window.requestActivate()
+        waitForRendering(window.contentItem)
+        const navigationToggle = findChild(window, "galleryNavigationToggle")
+        const search = findChild(window, "gallerySearch")
+        const expandedWidth = loader.width
+        mouseClick(navigationToggle)
+        compare(window.navigationExpanded, false)
+        compare(search.visible, false)
+        tryVerify(function() {
+            return loader.width > expandedWidth
+        })
+        mouseClick(navigationToggle)
+        compare(window.navigationExpanded, true)
+        compare(search.visible, true)
+        tryCompare(loader, "width", expandedWidth)
+        window.showComponent(exampleCatalog.find("ETable"))
+        tryCompare(loader, "status", Loader.Ready)
+        compare(loader.item.selectedComponent, "ETable")
+        window.showComponent(exampleCatalog.find("ESelect"))
+        tryCompare(loader, "status", Loader.Ready)
+        compare(loader.item.selectedComponent, "ESelect")
+        search.text = "table"
+        compare(window.pages.length, 2)
+        compare(window.pages[0].children[0].index, "ETable")
+        compare(window.pages[1].children[0].index, "EPivotPanel")
+        search.text = "ETable"
+        compare(window.pages.length, 1)
+        compare(window.pages[0].children.length, 1)
+        tryVerify(function() {
+            const entry = findChild(window.contentItem, "galleryNavEntry")
+            return entry !== null && entry.visible && entry.entry.index === "ETable"
+        })
+        const entry = findChild(window.contentItem, "galleryNavEntry")
+        compare(entry.entry.index, "ETable")
+        mouseClick(entry)
+        tryCompare(loader, "status", Loader.Ready)
+        compare(window.currentComponent, "ETable")
+        compare(loader.item.selectedComponent, "ETable")
+        compare(entry.selected, true)
+        const languageSwitch = findChild(window, "galleryLanguageSwitch")
+        window.requestActivate()
+        waitForRendering(window.contentItem)
+        mouseClick(languageSwitch)
+        compare(ELocale.language, "zh")
+        compare(exampleCatalog.find("ETable").label, "表格")
+        mouseClick(languageSwitch)
+        compare(ELocale.language, "en")
+        tryVerify(function() { return visibleSource(loader.item) !== null })
+        const source = visibleSource(loader.item)
+        verify(source !== null)
+        verify(source.code.indexOf("\n") >= 0)
+        compare(source.expanded, false)
+        const collapsedHeight = source.implicitHeight
+        source.expanded = true
+        tryVerify(function() {
+            return source.implicitHeight > collapsedHeight
+        })
+        const sourceText = findChild(source, "gallerySourceText")
+        verify(sourceText.contentHeight > sourceText.font.pixelSize * 2)
+        compare(findChild(source, "gallerySourceToggle").text, ELocale.texts.HideSource)
+        source.expanded = false
+        tryCompare(source, "implicitHeight", collapsedHeight)
+        window.showOverview()
+        tryCompare(loader, "status", Loader.Ready)
+        verify(loader.item.componentCount > 80)
+        window.close()
+        window.destroy()
     }
 
     function test_overviewCategoryLayout(data) {

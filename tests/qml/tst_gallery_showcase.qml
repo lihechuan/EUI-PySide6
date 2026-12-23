@@ -14,7 +14,7 @@ TestCase {
                     result.push({tag: entry.index, entry: entry})
             })
         })
-        compare(result.length, 152)
+        compare(result.length, 204)
         return result
     }
 

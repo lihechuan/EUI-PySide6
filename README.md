@@ -16,15 +16,15 @@ Edit a table, switch between light and dark themes, and open the example's QML s
 
 Download a package for your system and architecture from [GitHub Releases](https://github.com/lihechuan/EUI-PySide6/releases). Use the installer, or extract the complete portable package and launch the Gallery. Keep its libraries and subdirectories together; packaged applications include Python and Qt and require neither a Python installation nor a Qt SDK.
 
-Direct downloads for [v1.4.1](https://github.com/lihechuan/EUI-PySide6/releases/tag/v1.4.1):
+Direct downloads for [v1.5.0](https://github.com/lihechuan/EUI-PySide6/releases/tag/v1.5.0):
 
 | System | Architecture | Installer | Portable |
 | --- | --- | --- | --- |
-| Windows | x64 | [EXE](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.1/EUI-PySide6-Gallery-1.4.1-windows-x64-setup.exe) | [ZIP](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.1/EUI-PySide6-Gallery-1.4.1-windows-x64-portable.zip) |
-| macOS | Apple Silicon (arm64) | [DMG](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.1/EUI-PySide6-Gallery-1.4.1-macos-arm64.dmg) | [ZIP](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.1/EUI-PySide6-Gallery-1.4.1-macos-arm64-portable.zip) |
-| macOS | Intel (x64) | [DMG](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.1/EUI-PySide6-Gallery-1.4.1-macos-x64.dmg) | [ZIP](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.1/EUI-PySide6-Gallery-1.4.1-macos-x64-portable.zip) |
+| Windows | x64 | [EXE](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.5.0/EUI-PySide6-Gallery-1.5.0-windows-x64-setup.exe) | [ZIP](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.5.0/EUI-PySide6-Gallery-1.5.0-windows-x64-portable.zip) |
+| macOS | Apple Silicon (arm64) | [DMG](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.5.0/EUI-PySide6-Gallery-1.5.0-macos-arm64.dmg) | [ZIP](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.5.0/EUI-PySide6-Gallery-1.5.0-macos-arm64-portable.zip) |
+| macOS | Intel (x64) | [DMG](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.5.0/EUI-PySide6-Gallery-1.5.0-macos-x64.dmg) | [ZIP](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.5.0/EUI-PySide6-Gallery-1.5.0-macos-x64-portable.zip) |
 
-For application development, download the [Python wheel](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.1/eui_pyside6-1.4.1-py3-none-any.whl). Verify downloads against [SHA256SUMS.txt](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.1/SHA256SUMS.txt). This release does not include Windows x86 or Linux desktop packages.
+For application development, download the [Python wheel](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.5.0/eui_pyside6-1.5.0-py3-none-any.whl) or the [source distribution](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.5.0/eui_pyside6-1.5.0.tar.gz). Verify downloads against [SHA256SUMS.txt](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.5.0/SHA256SUMS.txt). This release does not include Windows x86 or Linux desktop packages.
 
 Search for a component, try its examples, and select **Show source** or **Copy source**. The API below each example explains its properties, methods, and signals. Use the language and theme controls to switch appearance.
 
@@ -80,7 +80,7 @@ The [application integration guide](docs/guide.en.md#3-integrate-a-qt-quick-appl
 
 ## More components
 
-Build the Gallery from source to explore 204 component pages. See [components in development](docs/guide.en.md#components-in-development) for dynamic forms, spreadsheets, documents and desktop tools.
+Gallery v1.5.0 includes 204 component pages and 1,136 interactive examples. Explore the [new components and examples](docs/guide.en.md#new-components-and-examples) for dynamic forms, spreadsheets, document editing and desktop tools.
 
 ![Task board with task columns, filtering, and draggable cards](docs/screenshots/1.4.1/task-board-en.png)
 

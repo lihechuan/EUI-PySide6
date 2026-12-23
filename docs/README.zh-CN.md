@@ -16,15 +16,15 @@ EUI-PySide6 是使用 PySide6 的 Python Qt Quick / QML 桌面应用组件库，
 
 从 [GitHub Releases](https://github.com/lihechuan/EUI-PySide6/releases) 下载匹配系统和架构的安装包或免安装包。安装后启动 Gallery；免安装包需完整解压，保留其中的运行库和子目录。打包后的应用自带 Python 和 Qt，无需另行安装 Python 或 Qt SDK。
 
-[v1.4.1](https://github.com/lihechuan/EUI-PySide6/releases/tag/v1.4.1) 直接下载：
+[v1.5.0](https://github.com/lihechuan/EUI-PySide6/releases/tag/v1.5.0) 直接下载：
 
 | 系统 | 架构 | 安装包 | 免安装包 |
 | --- | --- | --- | --- |
-| Windows | x64 | [EXE](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.1/EUI-PySide6-Gallery-1.4.1-windows-x64-setup.exe) | [ZIP](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.1/EUI-PySide6-Gallery-1.4.1-windows-x64-portable.zip) |
-| macOS | Apple Silicon（arm64） | [DMG](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.1/EUI-PySide6-Gallery-1.4.1-macos-arm64.dmg) | [ZIP](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.1/EUI-PySide6-Gallery-1.4.1-macos-arm64-portable.zip) |
-| macOS | Intel（x64） | [DMG](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.1/EUI-PySide6-Gallery-1.4.1-macos-x64.dmg) | [ZIP](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.1/EUI-PySide6-Gallery-1.4.1-macos-x64-portable.zip) |
+| Windows | x64 | [EXE](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.5.0/EUI-PySide6-Gallery-1.5.0-windows-x64-setup.exe) | [ZIP](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.5.0/EUI-PySide6-Gallery-1.5.0-windows-x64-portable.zip) |
+| macOS | Apple Silicon（arm64） | [DMG](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.5.0/EUI-PySide6-Gallery-1.5.0-macos-arm64.dmg) | [ZIP](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.5.0/EUI-PySide6-Gallery-1.5.0-macos-arm64-portable.zip) |
+| macOS | Intel（x64） | [DMG](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.5.0/EUI-PySide6-Gallery-1.5.0-macos-x64.dmg) | [ZIP](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.5.0/EUI-PySide6-Gallery-1.5.0-macos-x64-portable.zip) |
 
-开发自己的应用可下载 [Python wheel](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.1/eui_pyside6-1.4.1-py3-none-any.whl)。下载后可对照 [SHA256SUMS.txt](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.4.1/SHA256SUMS.txt) 校验文件。本版本未提供 Windows x86 或 Linux 桌面安装包。
+开发自己的应用可下载 [Python wheel](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.5.0/eui_pyside6-1.5.0-py3-none-any.whl) 或[源码包](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.5.0/eui_pyside6-1.5.0.tar.gz)。下载后可对照 [SHA256SUMS.txt](https://github.com/lihechuan/EUI-PySide6/releases/download/v1.5.0/SHA256SUMS.txt) 校验文件。本版本未提供 Windows x86 或 Linux 桌面安装包。
 
 搜索组件并操作示例，点击“显示源代码”或“复制源码”。示例下方的 API 说明组件的属性、方法和信号，可通过语言和主题控件切换显示效果。
 
@@ -80,7 +80,7 @@ EApplicationWindow {
 
 ## 更多组件
 
-[开发版组件和示例](guide.zh-CN.md#开发版组件和示例)包含动态表单、电子表格、文档和桌面工具。请从当前源码构建 Gallery，查看 204 个组件页面。
+Gallery v1.5.0 提供 204 个组件页面和 1,136 个交互示例。查看[新增组件和示例](guide.zh-CN.md#新增组件和示例)，了解动态表单、电子表格、文档编辑和桌面工具。
 
 ![支持任务分列、筛选和卡片拖动的任务看板](screenshots/1.4.1/task-board-zh.png)
 
